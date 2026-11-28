@@ -165,7 +165,7 @@ public sealed class FileManagerForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        DarkTheme.EnableDarkTitleBar(Handle);
+        DarkTheme.EnableDarkTitleBar(Handle, DarkTheme.IsDark);
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)

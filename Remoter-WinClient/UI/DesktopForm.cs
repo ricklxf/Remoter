@@ -142,8 +142,8 @@ public sealed class DesktopForm : Form
             AutoSize = true,
             MinimumSize = new Size(56, 28),
             Visible = false,
-            BackColor = Color.White,
-            ForeColor = Color.FromArgb(17, 17, 17),
+            BackColor = DarkTheme.SurfaceBg,
+            ForeColor = DarkTheme.TextPrimary,
             Font = new Font("Microsoft YaHei UI", 11f, FontStyle.Regular),
             Padding = new Padding(8, 4, 8, 4),
             BorderStyle = BorderStyle.FixedSingle,
@@ -243,7 +243,7 @@ public sealed class DesktopForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        DarkTheme.EnableDarkTitleBar(Handle);
+        DarkTheme.EnableDarkTitleBar(Handle, DarkTheme.IsDark);
     }
 
     protected override void OnShown(EventArgs e)

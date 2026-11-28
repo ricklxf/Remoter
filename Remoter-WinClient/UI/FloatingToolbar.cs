@@ -109,7 +109,7 @@ public sealed class FloatingToolbar : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
-        BackColor = Color.White;
+        BackColor = DarkTheme.SurfaceBg;
         Opacity = 0.96;
         DoubleBuffered = true;
 
@@ -128,7 +128,7 @@ public sealed class FloatingToolbar : Form
             Text = "▼  控制栏",
             Dock = DockStyle.Fill,
             FlatStyle = FlatStyle.Flat,
-            BackColor = Color.White,
+            BackColor = DarkTheme.SurfaceBg,
             ForeColor = DarkTheme.TextMuted,
             Font = new Font("Segoe UI", 8.0f, FontStyle.Regular),
             Cursor = Cursors.Hand,
@@ -148,7 +148,7 @@ public sealed class FloatingToolbar : Form
             WrapContents = false,
             AutoSize = false,
             Padding = new Padding(8, 5, 8, 4),
-            BackColor = Color.FromArgb(250, 251, 253),
+            BackColor = DarkTheme.SurfaceBg,
             Visible = false,
         };
         _barPanel.Paint += (_, e) =>
@@ -657,7 +657,7 @@ public sealed class FloatingToolbar : Form
     {
         if (active)
         {
-            btn.BackColor = Color.FromArgb(204, 251, 241);
+            btn.BackColor = DarkTheme.ActiveBg;
             btn.ForeColor = DarkTheme.Accent;
             btn.FlatAppearance.BorderColor = DarkTheme.Accent;
         }

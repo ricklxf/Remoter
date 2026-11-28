@@ -9,20 +9,7 @@ namespace RemoterWinClient.UI;
 /// </summary>
 public static class DarkTheme
 {
-    public static readonly Color WindowBg     = Color.FromArgb(245, 247, 250); // #F5F7FA soft off-white canvas
-    public static readonly Color SurfaceBg    = Color.White;                   // #FFFFFF crisp white cards
-    public static readonly Color InputBg      = Color.White;                   // #FFFFFF clean inputs
-    public static readonly Color HoverBg      = Color.FromArgb(236, 241, 247); // #ECF1F7 subtle hover
-    public static readonly Color BorderColor  = Color.FromArgb(216, 223, 232); // #D8DFE8 crisp border
-    public static readonly Color Accent       = Color.FromArgb(13, 148, 136);  // #0D9488 Remoter teal
-    public static readonly Color AccentHover  = Color.FromArgb(15, 118, 110);  // #0F766E
-    public static readonly Color Danger       = Color.FromArgb(220, 38, 38);   // #DC2626
-    public static readonly Color DangerHover  = Color.FromArgb(185, 28, 28);   // #B91C1C
-    public static readonly Color TextPrimary  = Color.FromArgb(24, 30, 41);    // #181E29 deep slate
-    public static readonly Color TextMuted    = Color.FromArgb(100, 116, 139); // #64748B muted slate
-    public static readonly Color VideoBg      = Color.FromArgb(15, 18, 24);    // Dark letterbox behind remote video
-
-    /// <summary>Windows 应用深色模式开关（HKCU ...\\Personalize\\AppsUseLightTheme == 0），进程启动时读取一次。</summary>
+    /// <summary>Windows 应用深色模式开关（注册表 AppsUseLightTheme == 0），进程启动时读取一次。</summary>
     public static readonly bool IsDark = ReadAppsUseDarkTheme();
 
     private static bool ReadAppsUseDarkTheme()
@@ -38,6 +25,23 @@ public static class DarkTheme
             return false;
         }
     }
+
+    private static Color Pick(Color light, Color dark) => IsDark ? dark : light;
+
+    // Web global.css (:root / [data-theme="dark"]) tokens, following the Windows light/dark app setting.
+    public static readonly Color WindowBg     = Pick(Color.FromArgb(240, 244, 248), Color.FromArgb(15, 15, 26));   // --bg      #F0F4F8 / #0F0F1A
+    public static readonly Color SurfaceBg    = Pick(Color.White,                   Color.FromArgb(26, 26, 46));   // --bg2     #FFFFFF / #1A1A2E
+    public static readonly Color InputBg      = Pick(Color.FromArgb(240, 244, 248), Color.FromArgb(22, 33, 62));   // --ov-input-bg #F0F4F8 / #16213E
+    public static readonly Color HoverBg      = Pick(Color.FromArgb(241, 245, 249), Color.FromArgb(22, 33, 62));   // --bg3     #F1F5F9 / #16213E
+    public static readonly Color BorderColor  = Pick(Color.FromArgb(209, 213, 219), Color.FromArgb(51, 51, 68));   // --border  #D1D5DB / #333344
+    public static readonly Color Accent       = Color.FromArgb(13, 148, 136);  // --primary #0D9488
+    public static readonly Color AccentHover  = Color.FromArgb(15, 118, 110);  // #0F766E
+    public static readonly Color ActiveBg     = Pick(Color.FromArgb(204, 251, 241), Color.FromArgb(19, 78, 74)); // toggle "on" fill
+    public static readonly Color Danger       = Color.FromArgb(220, 38, 38);   // #DC2626
+    public static readonly Color DangerHover  = Color.FromArgb(185, 28, 28);   // #B91C1C
+    public static readonly Color TextPrimary  = Pick(Color.FromArgb(26, 26, 46),    Color.FromArgb(234, 234, 234)); // --text  #1A1A2E / #EAEAEA
+    public static readonly Color TextMuted    = Pick(Color.FromArgb(100, 116, 139), Color.FromArgb(160, 160, 176)); // --text2 #64748B / #A0A0B0
+    public static readonly Color VideoBg      = Pick(Color.FromArgb(230, 247, 245), Color.Black);                  // --canvas-surround #E6F7F5 / #000000
 
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19;
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;

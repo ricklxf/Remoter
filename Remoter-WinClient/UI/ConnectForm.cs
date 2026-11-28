@@ -15,20 +15,22 @@ namespace RemoterWinClient.UI;
 /// </summary>
 public sealed class ConnectForm : Form
 {
-    // Palette matching Web ConnectPage
-    private static readonly Color BgOuter      = Color.FromArgb(241, 245, 249); // #F1F5F9
-    private static readonly Color BgCard       = Color.White;                   // #FFFFFF
-    private static readonly Color BgSubtle     = Color.FromArgb(241, 245, 249); // #F1F5F9
-    private static readonly Color BgSavedCard  = Color.FromArgb(248, 250, 252); // #F8FAFC
-    private static readonly Color BorderSubtle = Color.FromArgb(203, 213, 225); // #CBD5E1
-    private static readonly Color BorderLight  = Color.FromArgb(226, 232, 240); // #E2E8F0
-    private static readonly Color Primary      = Color.FromArgb(13, 148, 136);  // #0D9488
+    // Palette matching Web global.css (:root / [data-theme="dark"]); follows the Windows light/dark setting.
+    private static Color Pick(Color light, Color dark) => DarkTheme.IsDark ? dark : light;
+    private static readonly Color BgOuter      = Pick(Color.FromArgb(240, 244, 248), Color.FromArgb(15, 15, 26));   // --bg      #F0F4F8 / #0F0F1A
+    private static readonly Color BgCard       = Pick(Color.White,                   Color.FromArgb(26, 26, 46));   // --bg2     #FFFFFF / #1A1A2E
+    private static readonly Color BgSubtle     = Pick(Color.FromArgb(241, 245, 249), Color.FromArgb(22, 33, 62));   // --bg3     #F1F5F9 / #16213E
+    private static readonly Color BgSavedCard  = Pick(Color.FromArgb(241, 245, 249), Color.FromArgb(22, 33, 62));   // --bg3
+    private static readonly Color BorderSubtle = Pick(Color.FromArgb(209, 213, 219), Color.FromArgb(51, 51, 68));   // --border  #D1D5DB / #333344
+    private static readonly Color BorderLight  = Pick(Color.FromArgb(226, 232, 240), Color.FromArgb(42, 42, 62));   // --accent  #E2E8F0 / #2A2A3E
+    private static readonly Color HoverFill    = Pick(Color.FromArgb(226, 232, 240), Color.FromArgb(42, 42, 62));
+    private static readonly Color Primary      = Color.FromArgb(13, 148, 136);  // --primary #0D9488
     private static readonly Color PrimaryHover = Color.FromArgb(15, 118, 110);  // #0F766E
-    private static readonly Color TextDark     = Color.FromArgb(17, 24, 39);    // #111827
-    private static readonly Color TextMuted    = Color.FromArgb(100, 116, 139); // #64748B
-    private static readonly Color ErrorBg      = Color.FromArgb(254, 242, 242); // #FEF2F2
-    private static readonly Color ErrorBorder  = Color.FromArgb(254, 202, 202); // #FECACA
-    private static readonly Color ErrorText    = Color.FromArgb(220, 38, 38);   // #DC2626
+    private static readonly Color TextDark     = Pick(Color.FromArgb(26, 26, 46),    Color.FromArgb(234, 234, 234)); // --text  #1A1A2E / #EAEAEA
+    private static readonly Color TextMuted    = Pick(Color.FromArgb(100, 116, 139), Color.FromArgb(160, 160, 176)); // --text2 #64748B / #A0A0B0
+    private static readonly Color ErrorBg      = Pick(Color.FromArgb(254, 242, 242), Color.FromArgb(59, 18, 25));   // #FEF2F2 / #3B1219
+    private static readonly Color ErrorBorder  = Pick(Color.FromArgb(254, 202, 202), Color.FromArgb(127, 29, 29));  // #FECACA / #7F1D1D
+    private static readonly Color ErrorText    = Pick(Color.FromArgb(220, 38, 38),   Color.FromArgb(248, 113, 113)); // #DC2626 / #F87171
 
     private const int CardWidth = 420;
     private const int CardPadX = 34;
@@ -481,7 +483,7 @@ public sealed class ConnectForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        DarkTheme.EnableDarkTitleBar(Handle);
+        DarkTheme.EnableDarkTitleBar(Handle, DarkTheme.IsDark);
     }
 
     // ── Mode & Device Selection Logic ────────────────────────────────────
@@ -1149,7 +1151,7 @@ public sealed class ConnectForm : Form
         else
         {
             btn.FillColor = BgSubtle;
-            btn.HoverFillColor = Color.FromArgb(226, 232, 240);
+            btn.HoverFillColor = HoverFill;
             btn.TextColor = TextMuted;
             btn.BorderColor = Color.Transparent;
             btn.BorderWidth = 0f;
@@ -1170,7 +1172,7 @@ public sealed class ConnectForm : Form
         else
         {
             btn.FillColor = BgSubtle;
-            btn.HoverFillColor = Color.FromArgb(226, 232, 240);
+            btn.HoverFillColor = HoverFill;
             btn.TextColor = TextMuted;
             btn.BorderColor = Color.Transparent;
             btn.BorderWidth = 0f;
@@ -1376,7 +1378,7 @@ public sealed class ConnectForm : Form
     private sealed class RoundedBadgeLabel : Label
     {
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public Color BadgeFill { get; set; } = Color.White;
+        public Color BadgeFill { get; set; } = BgCard;
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Color BadgeBorder { get; set; } = BorderSubtle;
 

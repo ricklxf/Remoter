@@ -22,6 +22,23 @@ public static class DarkTheme
     public static readonly Color TextMuted    = Color.FromArgb(100, 116, 139); // #64748B muted slate
     public static readonly Color VideoBg      = Color.FromArgb(15, 18, 24);    // Dark letterbox behind remote video
 
+    /// <summary>Windows 应用深色模式开关（HKCU ...\\Personalize\\AppsUseLightTheme == 0），进程启动时读取一次。</summary>
+    public static readonly bool IsDark = ReadAppsUseDarkTheme();
+
+    private static bool ReadAppsUseDarkTheme()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return key?.GetValue("AppsUseLightTheme") is int v && v == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19;
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 
@@ -31,10 +48,10 @@ public static class DarkTheme
     /// <summary>
     /// Ensures Windows 10/11 uses the native light (white) title bar on the given window handle.
     /// </summary>
-    public static void EnableDarkTitleBar(nint hwnd)
+    public static void EnableDarkTitleBar(nint hwnd, bool useDark = false)
     {
         if (hwnd == nint.Zero) return;
-        int dark = 0;
+        int dark = useDark ? 1 : 0;
         if (DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int)) != 0)
         {
             DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, ref dark, sizeof(int));

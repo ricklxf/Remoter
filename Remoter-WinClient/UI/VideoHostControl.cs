@@ -115,9 +115,11 @@ public sealed class VideoHostControl : Control
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        // Disable local Windows IME on the remote viewport HWND (UU Remote / Parsec model):
-        // all physical keystrokes flow directly to the remote host and use the host's native IME.
-        ImmAssociateContext(Handle, nint.Zero);
+        // 输入法统一使用控制端（本机）的：不要关闭本地 IME 上下文。
+        // 组词期间按键以 VK_PROCESSKEY 到达，KeyCodeMapper 不映射（不会作为原始按键转发），
+        // 定稿文字经 WM_IME_COMPOSITION(GCS_RESULTSTR) → ImeTextCommitted → text_input 发给被控端；
+        // 英文模式下的按键仍按原始键码转发。曾经调用 ImmAssociateContext(Handle, 0) 关闭本地 IME，
+        // 但对基于 TSF 的第三方输入法（如微信输入法）并不彻底，导致本地组词与透传混用。
     }
 
     protected override CreateParams CreateParams
@@ -419,9 +421,6 @@ public sealed class VideoHostControl : Control
         public POINT ptCurrentPos;
         public RECT rcArea;
     }
-
-    [DllImport("imm32.dll")]
-    private static extern nint ImmAssociateContext(nint hWnd, nint hIMC);
 
     [DllImport("imm32.dll")]
     private static extern nint ImmGetContext(nint hWnd);

@@ -13,7 +13,7 @@
 - **跨网络**：支持 WireGuard / VPN 穿透，或自建中继服务器
 - **音频转发**：系统声音 AAC-LC 编码转发，客户端硬件/WebCodecs 解码播放（默认关闭，控制菜单手动开启）
 - **远端光标形状同步**：控制时自动隐藏被控端光标，本地零延迟渲染，形状轮询同步（文本光标、调整大小箭头等）
-- **中文输入法（IME）透传**：四端（Web / Electron / Mac / Win）均支持本地输入法组词回显与紧贴候选框对齐，只有确定的文字才发送到远端注入
+- **中文输入法（IME）**：Web / Electron 在本地组词（隐藏 textarea 承接，带组词回显与候选框对齐），只把确定的文字发送到远端注入；Mac / Win 原生客户端不做本地组词，所有按键原样转发，由**被控端**的输入法处理，候选框是被控端画的、随画面传回来（切换输入法要在被控端切）
 - **多显示器**：可选择远程哪块屏幕
 - **性能与延迟浮窗**：四端统一仿 UU 风格右下角多行半透明黑色性能浮窗（40% 透明黑底、点击穿透），实时展示帧率、码率、网络 RTT 与解码耗时
 - **断线自动重协商**：WebRTC ICE 断开后自动重建，不需要重连整个会话
@@ -197,7 +197,7 @@ RemoterWin.exe --port 7789         # 指定端口
 
 ## 控制端
 
-提供四种形态：基于同一套 React 代码的 **Electron / Web 端**，以及零浏览器开销的 **macOS / Windows 纯原生客户端**。四端共享统一的右下角仿 UU 多行半透明黑色性能浮窗、本地 IME 组词回显与紧贴候选框对齐、双向剪贴板同步与远端光标隐藏。
+提供四种形态：基于同一套 React 代码的 **Electron / Web 端**，以及零浏览器开销的 **macOS / Windows 纯原生客户端**。四端共享统一的右下角仿 UU 多行半透明黑色性能浮窗、双向剪贴板同步与远端光标隐藏（输入法见上文：Web / Electron 本地组词，Mac / Win 透传给被控端）。
 
 ### A. Electron 桌面客户端（Windows / macOS）
 
@@ -228,7 +228,7 @@ cd Remoter-Client && npm run build:web   # 输出到 Remoter-Server/public/
 
 **系统要求：** macOS 14 Sonoma+，Swift 5.9+（仅需 CommandLineTools，零外部 SPM 依赖）
 
-基于 **Swift / AppKit + VideoToolbox 硬件解码 + Metal 零拷贝渲染 + AudioToolbox / AVAudioEngine** 构建，支持 H.264 / H.265、CAS 锐化、4:4:4/HDR 协议、原生触控板高精度滚动、游戏鼠标指针锁定（`⌃⌥↩`）与本地 IME 组词上屏。详见 [Remoter-MacClient/README.md](Remoter-MacClient/README.md)。
+基于 **Swift / AppKit + VideoToolbox 硬件解码 + Metal 零拷贝渲染 + AudioToolbox / AVAudioEngine** 构建，支持 H.264 / H.265、CAS 锐化、4:4:4/HDR 协议、原生触控板高精度滚动、游戏鼠标指针锁定（`⌃⌥↩`）与输入法透传（按键原样转发，由被控端输入法组词）。详见 [Remoter-MacClient/README.md](Remoter-MacClient/README.md)。
 
 ```bash
 cd Remoter-MacClient
@@ -243,7 +243,7 @@ swift test                            # 编译并运行单元测试
 
 **系统要求：** Windows 10/11 x64，.NET 10 SDK（`net10.0-windows`）
 
-基于 **C# .NET 10 + Direct3D 11 / DXGI 1.2 Flip-Model 渲染 + Media Foundation 视频/音频解码 + WASAPI + Win32 RawInput** 构建，支持零拷贝 GPU 着色器渲染、CAS 锐化、高回报率游戏鼠标（`Ctrl+Alt+Enter`）、触控板细粒度滚动与本地 IME 组词上屏。详见 [Remoter-WinClient/README.md](Remoter-WinClient/README.md)。
+基于 **C# .NET 10 + Direct3D 11 / DXGI 1.2 Flip-Model 渲染 + Media Foundation 视频/音频解码 + WASAPI + Win32 RawInput** 构建，支持零拷贝 GPU 着色器渲染、CAS 锐化、高回报率游戏鼠标（`Ctrl+Alt+Enter`）、触控板细粒度滚动与输入法透传（关闭本地输入法上下文，按键原样转发，由被控端输入法组词）。详见 [Remoter-WinClient/README.md](Remoter-WinClient/README.md)。
 
 ```powershell
 cd Remoter-WinClient
@@ -262,7 +262,7 @@ dotnet publish -c Release -r win-x64 --self-contained
 ### 踩坑记录
 
 - **Electron 天然不支持 H.265/HEVC 解码**：标准 Electron 发行版不带 HEVC 软解码器（专利授权问题），硬解钩子（`enable_platform_hevc`）也没有编译进标准构建，不论系统/显卡实际是否支持硬解，`VideoDecoder.isConfigSupported` 探测永远返回不支持——这是 Electron 已知限制，不是本项目代码问题。浏览器（尤其 Chrome 官方版）不受此限制。画质菜单里的编码方式选项因此只在探测到支持时才显示。
-- **IME 候选框位置不能自动适配分辨率，只能手动校准**：候选框以本地暂存用的隐形 textarea 光标位置为锚点向右展开，浏览器既不暴露候选框实际宽度，也拿不到远端输入光标坐标，做不到自动精确定位；不同机器的分辨率/系统缩放比例不同，同一个像素偏移量在别的机器上位置就会偏。做法是把偏移量做成可拖拽调节（`utils/imeOffset.ts`，存在本机 `localStorage`）：打字出现候选词回显框后，直接按住它拖到跟系统候选框对齐的位置松手即可，换机器需要重新拖一次。
+- **（仅 Web / Electron）IME 候选框位置不能自动适配分辨率，只能手动校准**（Mac / Win 客户端透传给被控端，没有这个问题）：候选框以本地暂存用的隐形 textarea 光标位置为锚点向右展开，浏览器既不暴露候选框实际宽度，也拿不到远端输入光标坐标，做不到自动精确定位；不同机器的分辨率/系统缩放比例不同，同一个像素偏移量在别的机器上位置就会偏。做法是把偏移量做成可拖拽调节（`utils/imeOffset.ts`，存在本机 `localStorage`）：打字出现候选词回显框后，直接按住它拖到跟系统候选框对齐的位置松手即可，换机器需要重新拖一次。
 - **钉钉里复制的图片粘过去只有上半截**：钉钉剪贴板里只有 `Bitmap`/`DeviceIndependentBitmap`/`Format17`（DIBV5）和 `FileDrop`/`FileName`，**没有 `PNG`**。`Clipboard.GetImage()` 对这份带透明通道的位图转换出来下半部分是纯白（画图读 DIBV5 却是完整的）。被控端日志里图片大小一致，说明传输没丢数据，是源头读错。现在剪贴板同时有位图和单个真实存在的图片文件时，直接读原图文件字节发送（png 原样、jpg/bmp/gif 转 png）；文件路径不存在时也不再直接放弃，继续按位图处理。若别的应用也截半，先让用户跑 `[Windows.Forms.Clipboard]::GetDataObject().GetFormats()` 看剪贴板格式，再决定读哪一种。
 - **点任务栏窗口按钮只响一声、窗口不弹出**：Windows 拒绝把该窗口切到前台。一度怀疑是断开提示的 `MessageBox` 模态框把主窗口禁用了，实际原因是另一块屏幕上开着全屏/独占应用，占着前台、限制别的程序激活窗口。规避：先点一下目标屏幕空白处、把全屏应用改成无边框窗口化，或用 Alt+Tab 切换。
 - **Windows 绿色版（portable exe）必须固定解压目录名**：`electron-builder` 的 `portable` 目标默认按打包文件名（含版本号）算解压目录的哈希，只要重新打包升了版本号，解压路径就会变；Windows 防火墙的放行规则是按可执行文件路径记的，路径一变就被当成新程序重新弹授权提示——对着"随时要改 bug、随时打新包"的绿色版工作流，几乎每次启动都会弹。修复：`electron-builder.yml` 里把 `portable.unpackDirName` 固定成常量，不再随文件名变化，不管打多少个新版本都解压到同一路径，防火墙规则只需要放行一次。

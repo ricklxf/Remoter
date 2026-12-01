@@ -827,14 +827,36 @@ public final class MetalRendererView: MTKView, MTKViewDelegate, NSTextInputClien
     }
 
     public override func keyDown(with event: NSEvent) {
-        // Remote-native IME passthrough (UU Remote / Parsec model):
-        // Forward all physical keystrokes directly to the remote host without
-        // invoking local interpretKeyEvents, so the host's native IME renders
-        // its candidate window at the real remote cursor.
-        inputManager?.handleKeyDown(event)
+        // 输入法统一走控制端（本机）：可打印键交给本地输入法（interpretKeyEvents），
+        // 组好的文字由 insertText 以 text_input 发给被控端，被控端输入法不参与。
+        // 原始键码只用于：快捷键（⌘/⌃/⌥）、游戏鼠标（指针锁定）、非组词时的控制键（回车/方向键/功能键等）。
+        guard let inputManager else { return }
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let composing = hasMarkedText()
+        let isShortcut = flags.contains(.command) || flags.contains(.control) || flags.contains(.option)
+        if inputManager.isPointerLocked || inputManager.isViewOnly || (isShortcut && !composing)
+            || (!composing && Self.isNonTextControlKey(event.keyCode)) {
+            inputManager.handleKeyDown(event)
+            return
+        }
+
+        imeHandledCurrentKeyDown = false
+        wasComposingBeforeKeyDown = composing
+        currentKeyDownEvent = event
+        interpretKeyEvents([event])
+        currentKeyDownEvent = nil
+        wasComposingBeforeKeyDown = false
+
+        if imeHandledCurrentKeyDown {
+            // 这个键已被本地输入法消费：对应的 keyUp 也不能再作为原始键码发出去。
+            imeSwallowedKeyCodes.insert(event.keyCode)
+            return
+        }
+        inputManager.handleKeyDown(event)
     }
 
     public override func keyUp(with event: NSEvent) {
+        if imeSwallowedKeyCodes.remove(event.keyCode) != nil { return }
         inputManager?.handleKeyUp(event)
     }
 

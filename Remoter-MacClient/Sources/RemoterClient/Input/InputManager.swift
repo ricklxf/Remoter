@@ -235,6 +235,9 @@ public final class InputManager {
 
     public func handleFlagsChanged(_ event: NSEvent) {
         guard !isViewOnly, let connection else { return }
+        // CapsLock 只在本机生效：可打印字符已按本机状态翻译成文本再发送，不再把它发给被控端
+        // （发过去会切换被控端的大写锁定 / 中英文状态）。
+        if Int(event.keyCode) == kVK_CapsLock { return }
         guard let code = KeyCodeMapper.mapKeyCode(event.keyCode, swapMacToWinModifiers: swapMacToWinModifiers) else {
             return
         }

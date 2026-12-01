@@ -11,6 +11,7 @@ public abstract record ClientMsg
     public record MouseButton(string Button, bool Down, double X, double Y) : ClientMsg;
     public record MouseScroll(int Dx, int Dy, int? Px = null, int? Py = null) : ClientMsg;
     public record KeyEvent(string Code, bool Down, string[] Mods) : ClientMsg;
+    public record TextInput(string Text) : ClientMsg;
     public record ClipboardSet(string Text) : ClientMsg;
     public record ClipboardSetFiles(string[] Paths) : ClientMsg;
     public record FileStart(
@@ -71,6 +72,7 @@ public abstract record ClientMsg
                 ? new MouseScroll(e.Int("dx"), e.Int("dy"), e.Int("px"), e.Int("py"))
                 : new MouseScroll(e.Int("dx"), e.Int("dy")),
             "key"               => new KeyEvent(e.Str("code"), e.Bool("down"), e.StrArr("modifiers")),
+            "text_input"        => new TextInput(e.Str("text")),
             "clipboard_set"     => new ClipboardSet(e.Str("text")),
             "clipboard_set_files" => new ClipboardSetFiles(e.StrArr("paths")),
             "file_start"        => new FileStart(

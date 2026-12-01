@@ -401,6 +401,9 @@ sealed class Session
                 AppLog.Write($"[Input] Key {k.Code} down={k.Down}");
                 _input?.KeyEvent(k.Code, k.Down, k.Mods); break;
 
+            case ClientMsg.TextInput t when _inputEnabled:
+                _input?.TypeText(t.Text); break;
+
             case ClientMsg.ClipboardSet c:
                 lock (_clipboardLock)
                 {

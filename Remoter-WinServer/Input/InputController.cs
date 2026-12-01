@@ -128,7 +128,34 @@ sealed class InputController
             AppLog.Write($"[Input] Unknown key code: {code}");
     }
 
-    internal static ushort MapWebKeyCodeToVk(string code) =>
+    /// <summary>
+    /// 控制端已组好的文本（含中文输入法定稿、英文字符）以 Unicode 方式注入，绕过被控端输入法。
+    /// </summary>
+    public void TypeText(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        foreach (char ch in text)
+        {
+            SendUnicodeChar(ch, down: true);
+            SendUnicodeChar(ch, down: false);
+        }
+    }
+
+    private static void SendUnicodeChar(char ch, bool down)
+    {
+        SendInput1(new INPUT
+        {
+            type = IT_KEYBOARD,
+            ki   = new KEYBDINPUT
+            {
+                wVk     = 0,
+                wScan   = ch,
+                dwFlags = KEYEVENTF_UNICODE | (down ? 0u : KEYEVENTF_KEYUP),
+            }
+        });
+    }
+
+    internal static ushort MapWebKeyCodeToVk(string code) =
         KeyCodeToVk.TryGetValue(code, out var vk) ? vk : (ushort)0;
 
     internal static ushort MapModifierToVk(string mod) => ModVk(mod);
@@ -189,6 +216,7 @@ sealed class InputController
     private const int  WHEEL_DELTA             = 120;
 
     private const uint KEYEVENTF_KEYUP = 0x0002;
+    private const uint KEYEVENTF_UNICODE = 0x0004;
 
     private const ushort VK_LCONTROL = 0xA2;
     private const ushort VK_LSHIFT   = 0xA0;

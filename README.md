@@ -243,7 +243,7 @@ swift test                            # 编译并运行单元测试
 
 **系统要求：** Windows 10/11 x64，.NET 10 SDK（`net10.0-windows`）
 
-基于 **C# .NET 10 + Direct3D 11 / DXGI 1.2 Flip-Model 渲染 + Media Foundation 视频/音频解码 + WASAPI + Win32 RawInput** 构建，支持零拷贝 GPU 着色器渲染、CAS 锐化、高回报率游戏鼠标（`Ctrl+Alt+Enter`）、触控板细粒度滚动与本地输入法组词（用控制端输入法，只发定稿文字；英文模式下按键仍按原始键码转发）。详见 [Remoter-WinClient/README.md](Remoter-WinClient/README.md)。
+基于 **C# .NET 10 + Direct3D 11 / DXGI 1.2 Flip-Model 渲染 + Media Foundation 视频/音频解码 + WASAPI + Win32 RawInput** 构建，支持零拷贝 GPU 着色器渲染、CAS 锐化、高回报率游戏鼠标（`Ctrl+Alt+Enter`）、触控板细粒度滚动与本地输入法组词（统一用控制端输入法，只发定稿文字；无 Ctrl/Alt/Win 的可打印键也翻译成文本发送，游戏鼠标模式与快捷键仍发原始键码；CapsLock 只在本地生效，不再发给被控端）。详见 [Remoter-WinClient/README.md](Remoter-WinClient/README.md)。
 
 ```powershell
 cd Remoter-WinClient

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace RemoterWinClient.Input;
 
@@ -27,6 +28,34 @@ public static class KeyCodeMapper
 
     [DllImport("user32.dll")]
     private static extern short GetKeyState(int nVirtKey);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetKeyboardState(byte[] lpKeyState);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int ToUnicode(uint wVirtKey, uint wScanCode, byte[] lpKeyState,
+        [Out, MarshalAs(UnmanagedType.LPWStr, SizeConst = 8)] StringBuilder pwszBuff, int cchBuff, uint wFlags);
+
+    /// <summary>
+    /// 按本机当前键盘布局与 Shift / CapsLock 状态，把一次按键翻译成字符（用于以文本方式发给被控端）。
+    /// wFlags=4：不修改内核的死键状态。拿不到可打印字符（死键、控制字符）时返回 null。
+    /// </summary>
+    public static string? TranslateToText(nint wParam, nint lParam)
+    {
+        uint vk = (uint)(wParam & 0xFFFF);
+        uint scan = (uint)((lParam.ToInt64() >> 16) & 0xFF);
+        var state = new byte[256];
+        if (!GetKeyboardState(state)) return null;
+        var sb = new StringBuilder(8);
+        int n = ToUnicode(vk, scan, state, sb, sb.Capacity, 4);
+        if (n <= 0) return null;
+        string s = sb.ToString(0, n);
+        foreach (char c in s)
+        {
+            if (char.IsControl(c)) return null;
+        }
+        return s;
+    }
 
     /// <summary>
     /// Converts WM_KEYDOWN/WM_KEYUP/WM_SYSKEYDOWN/WM_SYSKEYUP wParam + lParam

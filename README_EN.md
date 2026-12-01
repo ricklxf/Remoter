@@ -241,7 +241,7 @@ You can also double-click `build.command` or `update.command` to build/update an
 
 **Requirements:** Windows 10/11 x64, .NET 10 SDK (`net10.0-windows`)
 
-Built with **C# .NET 10 + Direct3D 11 / DXGI 1.2 Flip-Model + Media Foundation video/audio decoding + WASAPI + Win32 RawInput**. Supports zero-copy GPU shader rendering, CAS sharpening, high-polling-rate game mouse (`Ctrl+Alt+Enter`), fine-grained touchpad scrolling, and local IME composition (the controller's IME; only the final text is sent, English-mode keys are still forwarded as raw key codes). See [Remoter-WinClient/README.md](Remoter-WinClient/README.md) for details.
+Built with **C# .NET 10 + Direct3D 11 / DXGI 1.2 Flip-Model + Media Foundation video/audio decoding + WASAPI + Win32 RawInput**. Supports zero-copy GPU shader rendering, CAS sharpening, high-polling-rate game mouse (`Ctrl+Alt+Enter`), fine-grained touchpad scrolling, and local IME composition (always the controller's IME; only the final text is sent; printable keys without Ctrl/Alt/Win are also translated to text locally, while Game Mouse mode and shortcuts still send raw key codes; CapsLock stays local and is no longer sent to the host). See [Remoter-WinClient/README.md](Remoter-WinClient/README.md) for details.
 
 ```powershell
 cd Remoter-WinClient

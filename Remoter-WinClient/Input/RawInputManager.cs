@@ -108,9 +108,7 @@ public sealed class RawInputManager : IDisposable
     public event Action<string, bool, string[]>? KeyEvent;
 
     /// <summary>(committedText) for local IME characters if needed</summary>
-#pragma warning disable CS0067
     public event Action<string>? TextInput;
-#pragma warning restore CS0067
 
     /// <summary>Fired when Pointer Lock state changes.</summary>
     public event Action<bool>? PointerLockChanged;
@@ -620,12 +618,23 @@ public sealed class RawInputManager : IDisposable
                 return true;
             }
 
-            // CapsLock: send down+up unconditionally (matches Remoter-Client)
+            // CapsLock：可打印字符已由本机按 CapsLock/Shift 状态翻译成文本再发送，被控端不需要知道大写锁定状态；
+            // 发过去反而会切换被控端的大写锁定 / 中英文状态，所以只在本地吞掉。
             if (code == "CapsLock")
             {
-                KeyEvent?.Invoke("CapsLock", true, Array.Empty<string>());
-                KeyEvent?.Invoke("CapsLock", false, Array.Empty<string>());
                 return true;
+            }
+
+            // 输入法统一走控制端：没有 Ctrl / Alt / Win 的可打印键（字母、数字、标点、空格）按文本发送，
+            // 不再以原始键码交给被控端输入法处理。游戏鼠标（指针锁定）模式仍发原始键码，保证游戏按键按下/抬起语义。
+            if (!_pointerLocked && !ctrl && !alt && !win && IsPlainTextCode(code))
+            {
+                string? text = KeyCodeMapper.TranslateToText(wParam, lParam);
+                if (!string.IsNullOrEmpty(text))
+                {
+                    TextInput?.Invoke(text);
+                    return true;
+                }
             }
 
             _pressedKeys.Add(code);

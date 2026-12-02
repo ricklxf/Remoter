@@ -372,7 +372,7 @@ public abstract record ServerMessage
     public sealed record ClipboardFilesFromTarget(RemoteClipboardFile[] Files) : ServerMessage;
     public sealed record ClipboardFilesReady(int Count) : ServerMessage;
     /// <summary>被控端输入光标位置，归一化到被控屏幕 [0,1]（左上角原点）；Valid=false 表示读不到。</summary>
-    public sealed record ImeCaret(bool Valid, double X, double Y, double H) : ServerMessage;
+    public sealed record ImeCaret(bool Valid, double X, double Y, double H, bool HasField, double FX, double FY, double FW, double FH) : ServerMessage;
     public sealed record Keepalive : ServerMessage;
     public sealed record HostDisconnected : ServerMessage;
     public sealed record ErrorMsg(string Code, string Message) : ServerMessage;
@@ -475,7 +475,9 @@ public abstract record ServerMessage
 
             "ime_caret" => new ImeCaret(
                 root.ReadBool("valid"),
-                root.ReadDouble("x"), root.ReadDouble("y"), root.ReadDouble("h")),
+                root.ReadDouble("x"), root.ReadDouble("y"), root.ReadDouble("h"),
+                root.TryGetProperty("fw", out _),
+                root.ReadDouble("fx"), root.ReadDouble("fy"), root.ReadDouble("fw"), root.ReadDouble("fh")),
 
             "keepalive" => new Keepalive(),
 

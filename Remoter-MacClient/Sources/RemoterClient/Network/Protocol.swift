@@ -363,6 +363,11 @@ public enum ClientMessages {
 
 // MARK: - Inbound Agent -> Client JSON Messages
 
+/// 被控端焦点输入框整体范围（归一化到被控屏幕 [0,1]，左上角原点）。
+public struct ImeField: Equatable, Sendable {
+    public let x: Double, y: Double, w: Double, h: Double
+}
+
 public enum ServerMessage: Equatable, Sendable {
     case hello(ServerHello)
     case cryptoOk
@@ -391,7 +396,7 @@ public enum ServerMessage: Equatable, Sendable {
     case clipboardFilesFromTarget(files: [RemoteClipboardFile])
     case clipboardFilesReady(count: Int)
     /// 被控端输入光标位置，归一化到被控屏幕 [0,1]（左上角原点）；`valid=false` 表示读不到。
-    case imeCaret(valid: Bool, x: Double, y: Double, h: Double)
+    case imeCaret(valid: Bool, x: Double, y: Double, h: Double, field: ImeField?)
     case keepalive
     case hostDisconnected
     case error(code: String, message: String)
@@ -537,7 +542,9 @@ public enum ServerMessage: Equatable, Sendable {
                 if let n = root[k] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() { return n.doubleValue }
                 return 0
             }
-            return .imeCaret(valid: readBool(root, "valid"), x: num("x"), y: num("y"), h: num("h"))
+            let field: ImeField? = root["fw"] == nil ? nil
+                : ImeField(x: num("fx"), y: num("fy"), w: num("fw"), h: num("fh"))
+            return .imeCaret(valid: readBool(root, "valid"), x: num("x"), y: num("y"), h: num("h"), field: field)
 
         case "keepalive":
             return .keepalive

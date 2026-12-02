@@ -38,6 +38,7 @@ public sealed class VideoHostControl : Control
     private const int GCS_RESULTSTR            = 0x0800;
     private const int CFS_POINT                = 0x0002;
     private const int CFS_CANDIDATEPOS         = 0x0040;
+    private const int CFS_EXCLUDE              = 0x0080;
 
     private int _suppressImeCharCount;
     private long _suppressImeCharTick;
@@ -61,6 +62,13 @@ public sealed class VideoHostControl : Control
     /// </summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Func<Rectangle?>? ImeEchoBoundsProvider { get; set; }
+
+    /// <summary>
+    /// 被控端输入框整体范围（本控件客户区坐标）。光标靠近屏幕底部、候选框放不下时，
+    /// 以 CFS_EXCLUDE 告诉输入法避开整个输入框（放到输入框上方），而不是压在输入框上。
+    /// </summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Func<Rectangle?>? ImeExcludeBoundsProvider { get; set; }
 
     /// <summary>Fired on WM_INPUT with raw HRAWINPUT (lParam).</summary>
     public event Action<nint>? RawInputReceived;
@@ -381,6 +389,18 @@ public sealed class VideoHostControl : Control
                 dwStyle = CFS_CANDIDATEPOS,
                 ptCurrentPos = pt,
             };
+            // 光标下方到屏幕工作区底部放不下候选框（约 160 逻辑像素）时，让它避开整个输入框
+            var exclude = ImeExcludeBoundsProvider?.Invoke();
+            if (exclude is Rectangle ex && ex.Width > 0 && ex.Height > 0)
+            {
+                int caretScreenY = PointToScreen(new Point(pt.X, pt.Y)).Y;
+                int workBottom = Screen.FromControl(this).WorkingArea.Bottom;
+                if (workBottom - caretScreenY < (int)Math.Round(160 * scale))
+                {
+                    candForm.dwStyle = CFS_EXCLUDE;
+                    candForm.rcArea = new RECT { Left = ex.Left, Top = ex.Top, Right = ex.Right, Bottom = ex.Bottom };
+                }
+            }
             ImmSetCandidateWindow(hImc, ref candForm);
         }
         finally

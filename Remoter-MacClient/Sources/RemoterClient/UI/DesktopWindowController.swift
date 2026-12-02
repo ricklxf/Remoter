@@ -52,6 +52,9 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
     private var imeEchoLeadingConstraint: NSLayoutConstraint?
     private var imeEchoTopConstraint: NSLayoutConstraint?
     private var remoteImeCaret: (x: Double, y: Double, h: Double)?
+    private var remoteImeField: ImeField?
+    /// 光标靠近屏幕底部、候选框放不下时，回显条放到输入框上方；此时候选框要避开整个输入框（容器坐标）
+    private var imeAvoidFieldInContainer: NSRect?
     private var lastImeCaretQueryAt = Date.distantPast
 
     // Clipboard file sync state
@@ -374,6 +377,7 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
             top.isActive = false
             centerX.isActive = true
             bottom.isActive = true
+            imeAvoidFieldInContainer = nil
             return
         }
         // 光标底边（视图坐标，AppKit 左下角原点）；h 为归一化高度
@@ -383,7 +387,22 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
         let maxLeading = max(0, container.bounds.width - size.width - 6)
         let maxTop = max(0, container.bounds.height - size.height - 6)
         leading.constant = min(max(6, pt.x - 8), maxLeading)
-        top.constant = min(max(6, container.bounds.height - pt.y + 4), maxTop)
+        var topConstant = container.bounds.height - pt.y + 4   // 默认：回显条在光标正下方
+        imeAvoidFieldInContainer = nil
+
+        // 光标下方到屏幕底部放不下回显条 + 候选框时：回显条放到输入框上方，候选框避开整个输入框
+        if let f = remoteImeField, let win = window {
+            let p0 = rendererView.convert(rendererView.denormalizePoint(x: f.x, y: f.y), to: container)
+            let p1 = rendererView.convert(rendererView.denormalizePoint(x: f.x + f.w, y: f.y + f.h), to: container)
+            let fieldRect = NSRect(x: min(p0.x, p1.x), y: min(p0.y, p1.y), width: abs(p1.x - p0.x), height: abs(p1.y - p0.y))
+            let caretScreenY = win.convertToScreen(NSRect(origin: container.convert(pt, to: nil), size: .zero)).origin.y
+            let screenMinY = (win.screen ?? NSScreen.main)?.visibleFrame.minY ?? 0
+            if caretScreenY - screenMinY < size.height + 150 {
+                topConstant = container.bounds.height - (fieldRect.maxY + 4 + size.height)
+                imeAvoidFieldInContainer = fieldRect
+            }
+        }
+        top.constant = min(max(6, topConstant), maxTop)
         centerX.isActive = false
         bottom.isActive = false
         leading.isActive = true
@@ -397,10 +416,11 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
         rendererView.onImeTextCommitted = { [weak self] text in
             self?.connection.sendTextInput(text)
         }
-        connection.onImeCaret = { [weak self] valid, x, y, h in
+        connection.onImeCaret = { [weak self] valid, x, y, h, field in
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.remoteImeCaret = valid ? (x, y, h) : nil
+                self.remoteImeField = valid ? field : nil
                 if !self.imeEchoCard.isHidden {
                     self.placeImeEchoNearRemoteCaret()
                     self.window?.contentView?.layoutSubtreeIfNeeded()
@@ -421,7 +441,12 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
             if !self.imeEchoCard.isHidden {
                 win.contentView?.layoutSubtreeIfNeeded()
                 let winRect = self.imeEchoCard.convert(self.imeEchoCard.bounds, to: nil)
-                let cardScreenRect = win.convertToScreen(winRect)
+                var cardScreenRect = win.convertToScreen(winRect)
+                if let avoid = self.imeAvoidFieldInContainer, let content = win.contentView {
+                    // 候选框避开整个输入框：锚点取「回显条 ∪ 输入框」，系统放不下时会翻到它们上方
+                    let fieldScreen = win.convertToScreen(content.convert(avoid, to: nil))
+                    cardScreenRect = cardScreenRect.union(fieldScreen)
+                }
                 // Return the full card rect so macOS TSM knows the exact text box height
                 // and snaps the candidate bar flush below minY (or flush above maxY if flipped).
                 return cardScreenRect

@@ -85,6 +85,8 @@ public sealed class DesktopForm : Form
     private string _lastImeCompText = "";
     // 被控端输入光标（归一化，左上角原点）：组词时候选框贴近光标；读不到则退回校准偏移
     private (double X, double Y, double H)? _remoteImeCaret;
+    // 被控端输入框整体范围（归一化）：光标靠近屏幕底部时，让候选框避开整个输入框
+    private (double X, double Y, double W, double H)? _remoteImeField;
     private long _lastImeCaretQueryTick;
     private bool _statsHudVisible = true;
     private bool _codecCapsSent;
@@ -203,6 +205,16 @@ public sealed class DesktopForm : Form
             {
                 OnFilesDropped(dropped);
             }
+        };
+        _videoHost.ImeExcludeBoundsProvider = () =>
+        {
+            if (_disposed || _imeCalibrating || _remoteImeField is not { } f) return null;
+            var content = ComputeVideoContentRect();
+            return new Rectangle(
+                content.X + (int)Math.Round(f.X * content.Width),
+                content.Y + (int)Math.Round(f.Y * content.Height),
+                Math.Max(1, (int)Math.Round(f.W * content.Width)),
+                Math.Max(1, (int)Math.Round(f.H * content.Height)));
         };
         _videoHost.ImeEchoBoundsProvider = () =>
         {
@@ -1487,12 +1499,13 @@ public sealed class DesktopForm : Form
         _conn.SendImeCaretQuery();
     }
 
-    private void OnImeCaretReceived(bool valid, double x, double y, double h)
+    private void OnImeCaretReceived(ServerMessage.ImeCaret ic)
     {
         SafeBeginInvoke(() =>
         {
             if (_disposed) return;
-            _remoteImeCaret = valid ? (x, y, h) : null;
+            _remoteImeCaret = ic.Valid ? (ic.X, ic.Y, ic.H) : null;
+            _remoteImeField = ic.Valid && ic.HasField ? (ic.FX, ic.FY, ic.FW, ic.FH) : null;
             if (_videoHost.IsImeComposing) _videoHost.PositionImeWindow();
         });
     }

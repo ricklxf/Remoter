@@ -144,7 +144,7 @@ public sealed class RemoterConnection : IDisposable
     public event Action<RemoteClipboardFile[]>? ClipboardFilesReceived;
     public event Action<int>? ClipboardFilesReadyReceived;
     /// <summary>被控端输入光标位置回复：(valid, x, y, h)，坐标归一化到被控屏幕 [0,1]。</summary>
-    public event Action<bool, double, double, double>? ImeCaretReceived;
+    public event Action<ServerMessage.ImeCaret>? ImeCaretReceived;
     public event Action<bool>? InputLockChanged;
     public event Action<ClientStats>? StatsUpdated;
     public event Action<ServerStats>? ServerStatsReceived;
@@ -946,7 +946,7 @@ public sealed class RemoterConnection : IDisposable
                 break;
 
             case ServerMessage.ImeCaret ic:
-                ImeCaretReceived?.Invoke(ic.Valid, ic.X, ic.Y, ic.H);
+                ImeCaretReceived?.Invoke(ic);
                 break;
 
             case ServerMessage.ClipboardFromTarget cb:

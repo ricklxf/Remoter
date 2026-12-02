@@ -621,11 +621,19 @@ final class Session {
             imeCaretQueue.async { [weak self] in
                 guard let self else { return }
                 var msg: [String: Any] = ["type": "ime_caret", "valid": false]
-                if w > 0, h > 0, let r = ImeCaretLocator.caretRect() {
+                if w > 0, h > 0, let loc = ImeCaretLocator.locate() {
+                    let r = loc.caret
                     let nx = (r.minX - ox) / w
                     let ny = (r.minY - oy) / h
                     if nx >= 0, nx <= 1, ny >= 0, ny <= 1 {
                         msg = ["type": "ime_caret", "valid": true, "x": nx, "y": ny, "h": r.height / h]
+                        // 输入框整体范围（归一化），供客户端在靠近屏幕底部时把候选框放到输入框上方
+                        if let f = loc.field {
+                            msg["fx"] = (f.minX - ox) / w
+                            msg["fy"] = (f.minY - oy) / h
+                            msg["fw"] = f.width / w
+                            msg["fh"] = f.height / h
+                        }
                     }
                 }
                 self.sendJson(msg)

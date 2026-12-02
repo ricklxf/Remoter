@@ -47,6 +47,12 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
     private let dropOverlayCard = Theme.makeCard(background: Theme.surface.withAlphaComponent(0.92), cornerRadius: 14)
     private let dropOverlayLabel = Theme.makeLabel("📁 松开即上传文件或文件夹到远端", size: 16, weight: .semibold, color: Theme.textPrimary)
     private var imeEchoBottomConstraint: NSLayoutConstraint?
+    // 组词回显贴近被控端输入光标：有光标位置时用 leading/top 定位，否则退回底部居中
+    private var imeEchoCenterXConstraint: NSLayoutConstraint?
+    private var imeEchoLeadingConstraint: NSLayoutConstraint?
+    private var imeEchoTopConstraint: NSLayoutConstraint?
+    private var remoteImeCaret: (x: Double, y: Double, h: Double)?
+    private var lastImeCaretQueryAt = Date.distantPast
 
     // Clipboard file sync state
     private var clipboardFileSyncTask: Task<Void, Never>?
@@ -271,6 +277,14 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
 
         let bottomConstraint = imeEchoCard.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -140)
         self.imeEchoBottomConstraint = bottomConstraint
+        let centerX = imeEchoCard.centerXAnchor.constraint(equalTo: container.centerXAnchor)
+        self.imeEchoCenterXConstraint = centerX
+        let leading = imeEchoCard.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 0)
+        let top = imeEchoCard.topAnchor.constraint(equalTo: container.topAnchor, constant: 0)
+        leading.isActive = false
+        top.isActive = false
+        self.imeEchoLeadingConstraint = leading
+        self.imeEchoTopConstraint = top
 
         NSLayoutConstraint.activate([
             imeEchoLabel.leadingAnchor.constraint(equalTo: imeEchoCard.leadingAnchor, constant: 14),
@@ -278,7 +292,7 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
             imeEchoLabel.topAnchor.constraint(equalTo: imeEchoCard.topAnchor, constant: 6),
             imeEchoLabel.bottomAnchor.constraint(equalTo: imeEchoCard.bottomAnchor, constant: -6),
 
-            imeEchoCard.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+            centerX,
             bottomConstraint,
         ])
     }
@@ -337,8 +351,43 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
             imeEchoLabel.stringValue = text
             imeEchoCard.isHidden = false
             updateImeEchoBottomMargin()
+            placeImeEchoNearRemoteCaret()
             window?.contentView?.layoutSubtreeIfNeeded()
+            requestRemoteImeCaretIfNeeded()
         }
+    }
+
+    /// 组词期间询问被控端输入光标位置（限频 150ms），回复后由 `placeImeEchoNearRemoteCaret` 摆放回显条。
+    private func requestRemoteImeCaretIfNeeded() {
+        let now = Date()
+        guard now.timeIntervalSince(lastImeCaretQueryAt) >= 0.15 else { return }
+        lastImeCaretQueryAt = now
+        connection.sendImeCaretQuery()
+    }
+
+    /// 有被控端光标位置时，把回显条放在光标正下方（系统候选框会再紧贴在回显条下面）；没有则退回底部居中。
+    private func placeImeEchoNearRemoteCaret() {
+        guard let leading = imeEchoLeadingConstraint, let top = imeEchoTopConstraint,
+              let centerX = imeEchoCenterXConstraint, let bottom = imeEchoBottomConstraint else { return }
+        guard let caret = remoteImeCaret, let container = window?.contentView else {
+            leading.isActive = false
+            top.isActive = false
+            centerX.isActive = true
+            bottom.isActive = true
+            return
+        }
+        // 光标底边（视图坐标，AppKit 左下角原点）；h 为归一化高度
+        let caretBottom = rendererView.denormalizePoint(x: caret.x, y: caret.y + caret.h)
+        let pt = rendererView.convert(caretBottom, to: container)
+        let size = imeEchoCard.fittingSize
+        let maxLeading = max(0, container.bounds.width - size.width - 6)
+        let maxTop = max(0, container.bounds.height - size.height - 6)
+        leading.constant = min(max(6, pt.x - 8), maxLeading)
+        top.constant = min(max(6, container.bounds.height - pt.y + 4), maxTop)
+        centerX.isActive = false
+        bottom.isActive = false
+        leading.isActive = true
+        top.isActive = true
     }
 
     // MARK: - Subsystem Wiring
@@ -347,6 +396,16 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
         // Controller-side native IME -> text_input + bottom-center echo pill
         rendererView.onImeTextCommitted = { [weak self] text in
             self?.connection.sendTextInput(text)
+        }
+        connection.onImeCaret = { [weak self] valid, x, y, h in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.remoteImeCaret = valid ? (x, y, h) : nil
+                if !self.imeEchoCard.isHidden {
+                    self.placeImeEchoNearRemoteCaret()
+                    self.window?.contentView?.layoutSubtreeIfNeeded()
+                }
+            }
         }
         rendererView.onImeCompositionChanged = { [weak self] text in
             if Thread.isMainThread {

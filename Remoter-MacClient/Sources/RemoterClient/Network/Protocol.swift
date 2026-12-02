@@ -182,6 +182,11 @@ public enum ClientMessages {
         serialize(["type": "text_input", "text": text])
     }
 
+    /// 组词时询问被控端当前输入光标位置（回复 `ime_caret`）。
+    public static func imeCaretQuery() -> Data {
+        serialize(["type": "ime_caret_query"])
+    }
+
     public static func clipboardSet(text: String) -> Data {
         serialize(["type": "clipboard_set", "text": text])
     }
@@ -385,6 +390,8 @@ public enum ServerMessage: Equatable, Sendable {
     case clipboardFromTarget(ClipboardData)
     case clipboardFilesFromTarget(files: [RemoteClipboardFile])
     case clipboardFilesReady(count: Int)
+    /// 被控端输入光标位置，归一化到被控屏幕 [0,1]（左上角原点）；`valid=false` 表示读不到。
+    case imeCaret(valid: Bool, x: Double, y: Double, h: Double)
     case keepalive
     case hostDisconnected
     case error(code: String, message: String)
@@ -524,6 +531,13 @@ public enum ServerMessage: Equatable, Sendable {
 
         case "clipboard_files_ready":
             return .clipboardFilesReady(count: readInt(root, "count", defaultValue: 0))
+
+        case "ime_caret":
+            func num(_ k: String) -> Double {
+                if let n = root[k] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() { return n.doubleValue }
+                return 0
+            }
+            return .imeCaret(valid: readBool(root, "valid"), x: num("x"), y: num("y"), h: num("h"))
 
         case "keepalive":
             return .keepalive

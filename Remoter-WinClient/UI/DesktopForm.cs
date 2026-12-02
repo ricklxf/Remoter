@@ -83,6 +83,9 @@ public sealed class DesktopForm : Form
     private int _imeDragStartOffsetX;
     private int _imeDragStartOffsetY;
     private string _lastImeCompText = "";
+    // 被控端输入光标（归一化，左上角原点）：组词时候选框贴近光标；读不到则退回校准偏移
+    private (double X, double Y, double H)? _remoteImeCaret;
+    private long _lastImeCaretQueryTick;
     private bool _statsHudVisible = true;
     private bool _codecCapsSent;
     private bool _hevcFallbackRequested;
@@ -1026,6 +1029,7 @@ public sealed class DesktopForm : Form
     private void WireConnectionEvents()
     {
         _conn.VideoFrameReceived += OnVideoFrameReceived;
+        _conn.ImeCaretReceived += OnImeCaretReceived;
         _conn.AudioFrameReceived += OnAudioFrameReceived;
         _conn.MicStatusChanged += OnMicStatusChanged;
         _conn.StreamStarted += OnStreamUpdated;
@@ -1470,6 +1474,27 @@ public sealed class DesktopForm : Form
         if (_disposed || _imeEchoLabel.IsDisposed) return;
         _lastImeCompText = compText ?? "";
         RefreshImeEchoVisibility();
+        RequestRemoteImeCaret();
+    }
+
+    /// <summary>组词期间询问被控端输入光标位置（限频 150ms）。</summary>
+    private void RequestRemoteImeCaret()
+    {
+        if (string.IsNullOrEmpty(_lastImeCompText)) return;
+        long now = Environment.TickCount64;
+        if (now - _lastImeCaretQueryTick < 150) return;
+        _lastImeCaretQueryTick = now;
+        _conn.SendImeCaretQuery();
+    }
+
+    private void OnImeCaretReceived(bool valid, double x, double y, double h)
+    {
+        SafeBeginInvoke(() =>
+        {
+            if (_disposed) return;
+            _remoteImeCaret = valid ? (x, y, h) : null;
+            if (_videoHost.IsImeComposing) _videoHost.PositionImeWindow();
+        });
     }
 
     private void RefreshImeEchoVisibility()
@@ -1551,6 +1576,19 @@ public sealed class DesktopForm : Form
         var off = GetCurrentImeOffset();
         int offsetX = (int)Math.Round(off.X * scale);
         int bottomClearance = (int)Math.Round(Math.Max(80, off.Y) * scale);
+
+        // 有被控端输入光标位置（且不在手动校准）：让候选框紧贴光标下方。
+        // 候选框位置 = 本矩形的 Bottom + gap，所以把矩形底边对齐光标底边。
+        if (!_imeCalibrating && _remoteImeCaret is { } caret)
+        {
+            var content = ComputeVideoContentRect();
+            int cx = content.X + (int)Math.Round(caret.X * content.Width);
+            int cb = content.Y + (int)Math.Round((caret.Y + caret.H) * content.Height);
+            int caretMaxX = Math.Max(margin, w - estW - margin);
+            int caretMaxY = Math.Max(margin, h - margin);
+            int by = Math.Clamp(cb, margin + estH, caretMaxY);
+            return new Rectangle(Math.Clamp(cx, margin, caretMaxX), by - estH, estW, estH);
+        }
 
         // Pin LEFT edge at (w / 2 + offsetX) so typing longer pinyin grows purely to the right
         // (matching Web's `left: calc(50% + offset.x)` and keeping the OS candidate window anchored).
@@ -1728,6 +1766,11 @@ public sealed class DesktopForm : Form
 
     private void SyncContentRect()
     {
+        _inputManager.SetContentRect(ComputeVideoContentRect());
+    }
+
+    private Rectangle ComputeVideoContentRect()
+    {
         Rectangle rect;
         var cr = _renderer.ContentRect;
         if (cr.Width > 1 && cr.Height > 1)
@@ -1747,7 +1790,7 @@ public sealed class DesktopForm : Form
                 _remoteHeight,
                 FormatScaleMode(_settings.ScaleMode));
         }
-        _inputManager.SetContentRect(rect);
+        return rect;
     }
 
     private void UpdateContentRectFromRendererUnsafe()

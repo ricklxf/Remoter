@@ -17,6 +17,7 @@ enum ClientMessage {
     case mouseScroll(dx: Int, dy: Int, px: Int?, py: Int?, isPrecise: Bool?)
     case key(code: String, down: Bool, modifiers: [String])
     case textInput(String)   // IME-composed text, injected as a unicode string
+    case imeCaretQuery       // 控制端组词时询问被控端当前输入光标位置
     case clipboardSet(text: String)
     case clipboardSetFiles(paths: [String])
     case fileStart(id: String, name: String, size: Int64, relPath: String? = nil, destDir: String? = nil, resume: Bool = false, purpose: String? = nil)
@@ -99,6 +100,8 @@ enum ClientMessage {
             )
         case "text_input":
             return .textInput(json["text"] as? String ?? "")
+        case "ime_caret_query":
+            return .imeCaretQuery
         case "clipboard_set":
             return .clipboardSet(text: json["text"] as? String ?? "")
         case "clipboard_set_files":

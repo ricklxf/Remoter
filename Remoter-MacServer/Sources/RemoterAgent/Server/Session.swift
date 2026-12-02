@@ -50,6 +50,7 @@ final class Session {
     private var displayAwakeHeld = false
     private var frameId: UInt32 = 0
     private var inputEnabled = true
+    private let imeCaretQueue = DispatchQueue(label: "remoter.ime-caret", qos: .userInitiated)
     private var jpegQuality: Double = 0.75
     private var lastForcedKeyframeAt: Date = .distantPast
 
@@ -610,6 +611,25 @@ final class Session {
         case .textInput(let text):
             guard inputEnabled else { break }
             input?.typeText(text)
+
+        case .imeCaretQuery:
+            // 控制端本地组词时询问被控端光标位置，回传相对被控屏幕的归一化坐标 [0,1]。
+            // AX 调用可能被无响应的应用拖住，放到独立串行队列，不阻塞消息读取。
+            guard inputEnabled, let input else { break }
+            let ox = input.originX, oy = input.originY
+            let w = Double(input.screenWidth), h = Double(input.screenHeight)
+            imeCaretQueue.async { [weak self] in
+                guard let self else { return }
+                var msg: [String: Any] = ["type": "ime_caret", "valid": false]
+                if w > 0, h > 0, let r = ImeCaretLocator.caretRect() {
+                    let nx = (r.minX - ox) / w
+                    let ny = (r.minY - oy) / h
+                    if nx >= 0, nx <= 1, ny >= 0, ny <= 1 {
+                        msg = ["type": "ime_caret", "valid": true, "x": nx, "y": ny, "h": r.height / h]
+                    }
+                }
+                self.sendJson(msg)
+            }
 
         case .clipboardSet(let text):
             // The controller's push is the high-priority direction — apply

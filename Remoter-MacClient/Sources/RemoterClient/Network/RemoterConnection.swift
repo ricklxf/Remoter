@@ -548,6 +548,8 @@ public final class RemoterConnection: @unchecked Sendable {
     public var onDirTree: ((_ root: String, _ files: [DirTreeFile]) -> Void)?
     public var onClipboardFilesFromTarget: (([RemoteClipboardFile]) -> Void)?
     public var onClipboardFilesReady: ((Int) -> Void)?
+    /// 被控端输入光标位置回复：(valid, x, y, h)，坐标归一化到被控屏幕 [0,1]。
+    public var onImeCaret: ((Bool, Double, Double, Double) -> Void)?
     public var onAuthSucceeded: ((_ username: String, _ token: String) -> Void)?
     public var onServerHello: ((ServerHello) -> Void)?
     public var onError: ((String) -> Void)?
@@ -1145,6 +1147,9 @@ public final class RemoterConnection: @unchecked Sendable {
         case .clipboardFilesReady(let count):
             onClipboardFilesReady?(count)
 
+        case .imeCaret(let valid, let x, let y, let h):
+            onImeCaret?(valid, x, y, h)
+
         case .clipboardFromTarget(let cb):
             clipboardLock.lock()
             let reverseActive = _reverseClipboardActive
@@ -1492,6 +1497,10 @@ public final class RemoterConnection: @unchecked Sendable {
     public func sendTextInput(_ text: String) {
         guard !text.isEmpty else { return }
         enqueueControlJson(ClientMessages.textInput(text))
+    }
+
+    public func sendImeCaretQuery() {
+        enqueueControlJson(ClientMessages.imeCaretQuery())
     }
 
     public func sendClipboardText(_ text: String) {

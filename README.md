@@ -13,7 +13,7 @@
 - **跨网络**：支持 WireGuard / VPN 穿透，或自建中继服务器
 - **音频转发**：系统声音 AAC-LC 编码转发，客户端硬件/WebCodecs 解码播放（默认关闭，控制菜单手动开启）
 - **远端光标形状同步**：控制时自动隐藏被控端光标，本地零延迟渲染，形状轮询同步（文本光标、调整大小箭头等）
-- **中文输入法（IME）**：Web / Electron 在本地组词（隐藏 textarea 承接，带组词回显与候选框对齐），只把确定的文字发送到远端注入；四端统一用**控制端**（本机）输入法：Mac / Win 原生客户端也本地组词、只发定稿文字（英文字符同样翻译成文本发送，不经被控端输入法；快捷键、游戏鼠标模式、非组词时的控制键仍发原始键码；CapsLock 只在本地生效，不发给被控端），被控端当前是什么输入法都不影响
+- **中文输入法（IME）**：Web / Electron 按键原样透传，由**被控端**输入法处理（候选框在被控端，随画面传回）；Mac / Win 原生客户端用**控制端**（本机）输入法本地组词，只发定稿文字（英文字符同样翻译成文本发送，快捷键、游戏鼠标模式、非组词时的控制键仍发原始键码；CapsLock 只在本地生效，不发给被控端）。本地组词时，候选框通过被控端的「辅助功能」读取真实输入光标位置（`ime_caret_query` / `ime_caret`），紧贴光标出现；读不到光标（权限缺失、自绘输入框）时退回固定位置
 - **多显示器**：可选择远程哪块屏幕
 - **性能与延迟浮窗**：四端统一仿 UU 风格右下角多行半透明黑色性能浮窗（40% 透明黑底、点击穿透），实时展示帧率、码率、网络 RTT 与解码耗时
 - **断线自动重协商**：WebRTC ICE 断开后自动重建，不需要重连整个会话
@@ -126,7 +126,7 @@ open Remoter-MacServer/build/RemoterAgent.app --args --pin 123456  # 指定 PIN
 - **客户端解码跟不上的信号是 `kfReq`**：网络指标（fps/RTT）测的是"到达"不是"解码"，解码端过载时它们全部正常；靠 WebCodecs `decodeQueueSize` 积压检测 + 主动要关键帧来发现和恢复。
 - **画质自适应拆两路**：fps 跟解码过载信号（`kfReq`）走、码率跟发送背压（`bpDrops`）走，各自独立升降档，避免"一个出问题两个一起降"。
 - **音频转发**：SCStream `capturesAudio` 采集系统声音 → AAC-LC + ADTS 封装（自描述，客户端 `AudioDecoder('mp4a.40.2')` 免握手）→ 0x03 二进制帧；默认关闭（带宽 + 隐私），控制菜单手动开。
-- **中文输入（IME）**：canvas 不是可编辑元素，本地输入法无法在其上组词——藏一个 1px 透明 textarea 持有焦点承接组词，`compositionend` 把最终文本发去远端用 `keyboardSetUnicodeString` 注入；组词期间（`isComposing`/keyCode 229）不 preventDefault 也不转发原始按键。
+- **中文输入（IME）（历史方案，已废弃）**：Web 端早期用隐藏的 1px textarea 承接本地组词、`compositionend` 发定稿文字；现已改为透传给被控端输入法（见上文），不再有隐藏 textarea。
 - **光标形状同步**：采集端隐藏光标、客户端本地渲染（零延迟），形状靠轮询 `NSCursor.currentSystem` 发 PNG+热点给客户端设 CSS cursor；注意光标图要重绘到 point 尺寸，直接用 Retina 2x 位图会显示成双倍大。
 - **多显示器**：副屏的鼠标注入必须加 `CGDisplayBounds` 的全局坐标原点偏移——客户端坐标是"相对所选显示器"归一化的，CGEvent 要的是全局桌面坐标。
 - **RTP 化：CVPixelBuffer 直接喂给 `RTCVideoSource`**：屏幕帧不再自己拿 VideoToolbox 编码、打包、按 60KB 分片发 DataChannel，改成直接 `source.capturer(_:didCapture:)` 喂给 libwebrtc 的 `RTCVideoSource`（`forScreenCast: true`），编码、拥塞控制（GCC）、丢包重传/关键帧请求（NACK/PLI）、接收端抖动缓冲全部交给协议栈原生实现，取代了此前一整批手写近似方案（分片重组、`bufferedAmount` 背压丢帧、关键帧风暴治理）。RTP 路径下我们自己的反应式自动挡（fps/码率阶梯）会主动让路，避免和 GCC 打架。
@@ -197,7 +197,7 @@ RemoterWin.exe --port 7789         # 指定端口
 
 ## 控制端
 
-提供四种形态：基于同一套 React 代码的 **Electron / Web 端**，以及零浏览器开销的 **macOS / Windows 纯原生客户端**。四端共享统一的右下角仿 UU 多行半透明黑色性能浮窗、双向剪贴板同步与远端光标隐藏（输入法见上文：Web / Electron 本地组词，Mac / Win 也本地组词）。
+提供四种形态：基于同一套 React 代码的 **Electron / Web 端**，以及零浏览器开销的 **macOS / Windows 纯原生客户端**。四端共享统一的右下角仿 UU 多行半透明黑色性能浮窗、双向剪贴板同步与远端光标隐藏（输入法见上文：Web / Electron 透传给被控端，Mac / Win 本地组词）。
 
 ### A. Electron 桌面客户端（Windows / macOS）
 
@@ -262,7 +262,7 @@ dotnet publish -c Release -r win-x64 --self-contained
 ### 踩坑记录
 
 - **Electron 天然不支持 H.265/HEVC 解码**：标准 Electron 发行版不带 HEVC 软解码器（专利授权问题），硬解钩子（`enable_platform_hevc`）也没有编译进标准构建，不论系统/显卡实际是否支持硬解，`VideoDecoder.isConfigSupported` 探测永远返回不支持——这是 Electron 已知限制，不是本项目代码问题。浏览器（尤其 Chrome 官方版）不受此限制。画质菜单里的编码方式选项因此只在探测到支持时才显示。
-- **（Web / Electron / Mac / Win）IME 候选框位置不能自动适配分辨率，只能手动校准**（Mac / Win 客户端有各自的组词回显与候选框对齐）：候选框以本地暂存用的隐形 textarea 光标位置为锚点向右展开，浏览器既不暴露候选框实际宽度，也拿不到远端输入光标坐标，做不到自动精确定位；不同机器的分辨率/系统缩放比例不同，同一个像素偏移量在别的机器上位置就会偏。做法是把偏移量做成可拖拽调节（`utils/imeOffset.ts`，存在本机 `localStorage`）：打字出现候选词回显框后，直接按住它拖到跟系统候选框对齐的位置松手即可，换机器需要重新拖一次。
+- **本地组词时候选框离输入框很远（Mac / Win 客户端）**：本地输入法不知道被控端输入光标在哪，只能放在画面底部的固定偏移处。现在的做法是组词时客户端发 `ime_caret_query`，被控端（macOS）用「辅助功能」读取焦点输入框的光标位置，回 `ime_caret`（归一化坐标），客户端把回显条 / 候选框摆到光标下方；读不到（没授权辅助功能、网页或自绘输入框、应用无响应）时退回固定偏移，Win 客户端仍可在「校准输入法位置」里手动拖动。Windows 被控端暂未实现光标上报。早期 Web 端的可拖拽偏移方案（`utils/imeOffset.ts`）已随本地组词一起废弃。
 - **钉钉里复制的图片粘过去只有上半截**：钉钉剪贴板里只有 `Bitmap`/`DeviceIndependentBitmap`/`Format17`（DIBV5）和 `FileDrop`/`FileName`，**没有 `PNG`**。`Clipboard.GetImage()` 对这份带透明通道的位图转换出来下半部分是纯白（画图读 DIBV5 却是完整的）。被控端日志里图片大小一致，说明传输没丢数据，是源头读错。现在剪贴板同时有位图和单个真实存在的图片文件时，直接读原图文件字节发送（png 原样、jpg/bmp/gif 转 png）；文件路径不存在时也不再直接放弃，继续按位图处理。若别的应用也截半，先让用户跑 `[Windows.Forms.Clipboard]::GetDataObject().GetFormats()` 看剪贴板格式，再决定读哪一种。
 - **点任务栏窗口按钮只响一声、窗口不弹出**：Windows 拒绝把该窗口切到前台。一度怀疑是断开提示的 `MessageBox` 模态框把主窗口禁用了，实际原因是另一块屏幕上开着全屏/独占应用，占着前台、限制别的程序激活窗口。规避：先点一下目标屏幕空白处、把全屏应用改成无边框窗口化，或用 Alt+Tab 切换。
 - **Windows 绿色版（portable exe）必须固定解压目录名**：`electron-builder` 的 `portable` 目标默认按打包文件名（含版本号）算解压目录的哈希，只要重新打包升了版本号，解压路径就会变；Windows 防火墙的放行规则是按可执行文件路径记的，路径一变就被当成新程序重新弹授权提示——对着"随时要改 bug、随时打新包"的绿色版工作流，几乎每次启动都会弹。修复：`electron-builder.yml` 里把 `portable.unpackDirName` 固定成常量，不再随文件名变化，不管打多少个新版本都解压到同一路径，防火墙规则只需要放行一次。

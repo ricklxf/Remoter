@@ -210,6 +210,10 @@ public static class ClientMessages
     public static byte[] TextInput(string text) =>
         Serialize(new { type = "text_input", text });
 
+    /// <summary>组词时询问被控端当前输入光标位置（回复 ime_caret）。</summary>
+    public static byte[] ImeCaretQuery() =>
+        Serialize(new { type = "ime_caret_query" });
+
     public static byte[] ClipboardSet(string text) =>
         Serialize(new { type = "clipboard_set", text });
 
@@ -367,6 +371,8 @@ public abstract record ServerMessage
     public sealed record ClipboardFromTarget(ClipboardData Data) : ServerMessage;
     public sealed record ClipboardFilesFromTarget(RemoteClipboardFile[] Files) : ServerMessage;
     public sealed record ClipboardFilesReady(int Count) : ServerMessage;
+    /// <summary>被控端输入光标位置，归一化到被控屏幕 [0,1]（左上角原点）；Valid=false 表示读不到。</summary>
+    public sealed record ImeCaret(bool Valid, double X, double Y, double H) : ServerMessage;
     public sealed record Keepalive : ServerMessage;
     public sealed record HostDisconnected : ServerMessage;
     public sealed record ErrorMsg(string Code, string Message) : ServerMessage;
@@ -466,6 +472,10 @@ public abstract record ServerMessage
             "clipboard_files_from_target" => ParseClipboardFilesFromTarget(root),
 
             "clipboard_files_ready" => new ClipboardFilesReady(root.ReadInt("count")),
+
+            "ime_caret" => new ImeCaret(
+                root.ReadBool("valid"),
+                root.ReadDouble("x"), root.ReadDouble("y"), root.ReadDouble("h")),
 
             "keepalive" => new Keepalive(),
 
@@ -605,6 +615,9 @@ internal static class JsonElementExtensions
         e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String
             ? v.GetString()
             : null;
+
+    public static double ReadDouble(this JsonElement e, string key) =>
+        e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
 
     public static bool ReadBool(this JsonElement e, string key, bool defaultValue = false)
     {

@@ -534,6 +534,16 @@ public final class MetalRendererView: MTKView, MTKViewDelegate, NSTextInputClien
         return (min(1.0, max(0.0, nx)), min(1.0, max(0.0, ny)))
     }
 
+    /// `normalizePoint` 的反向：把归一化远端坐标 `(x, y)`（左上角为原点）换算成视图本地坐标。
+    public func denormalizePoint(x: Double, y: Double) -> NSPoint {
+        let rect = videoRect
+        let px = rect.origin.x + CGFloat(x) * rect.width
+        let py = isFlipped
+            ? rect.origin.y + CGFloat(y) * rect.height
+            : rect.origin.y + (1.0 - CGFloat(y)) * rect.height
+        return NSPoint(x: px, y: py)
+    }
+
     /// Convenience helper converting an `NSEvent.locationInWindow` directly to normalized remote coordinates.
     public func normalizeWindowPoint(_ windowPoint: NSPoint) -> (Double, Double)? {
         let local = convert(windowPoint, from: nil)

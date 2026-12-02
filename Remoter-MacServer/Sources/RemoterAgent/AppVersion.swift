@@ -1,1 +1,1 @@
-let kAppVersion = "3.0.107"
+let kAppVersion = "3.0.108"

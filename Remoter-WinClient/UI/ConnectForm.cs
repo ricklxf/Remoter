@@ -1090,7 +1090,10 @@ public sealed class ConnectForm : Form
             conn.Dispose();
             TryWriteErrorLog(ex);
             SetConnectingState(false);
-            ShowError($"连接失败: {ex.Message}");
+            // WebSocket 握手 10 秒内没有任何响应会被取消，原始报错只有 "A task was canceled"，看不出原因。
+            ShowError(ex is OperationCanceledException && _connectCts?.IsCancellationRequested != true
+                ? "连接超时：10 秒内没有收到被控端响应。请检查地址和端口是否正确、被控端是否在线，经 VPN / WireGuard 访问时确认隧道已连通"
+                : $"连接失败: {ex.Message}");
         }
         finally
         {

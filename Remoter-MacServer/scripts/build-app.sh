@@ -20,9 +20,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PKG_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"   # Remoter-MacServer/
 OUT_DIR="$PKG_DIR/build"
 FINAL_APP_DIR="$OUT_DIR/RemoterAgent.app"
-# 先在 stage 里组装并签名，最后原地同步到 FINAL_APP_DIR。不能先删掉整个 .app：
-# 开机自启项 com.remoter.agent 指向其中的可执行文件，文件一消失 macOS 就把自启项判为失效，
-# 重新登记后每次重装都弹 “RemoterAgent can run in the background”。
+# 先在 stage 里组装并签名，最后原地同步到 FINAL_APP_DIR，让 .app 和可执行文件路径始终存在。
+# 注意：这挡不住 “RemoterAgent can run in the background” 弹框——可执行文件内容一变 macOS 仍会重新登记自启项。
 APP_DIR="$OUT_DIR/stage/RemoterAgent.app"
 MACOS_DIR="$APP_DIR/Contents/MacOS"
 FW_DIR="$APP_DIR/Contents/Frameworks"

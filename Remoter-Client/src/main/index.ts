@@ -76,11 +76,11 @@ function createWindow(): void {
     show: false,
     icon: windowIconPath,
     // Windows: card bg before React renders; Mac: white matches card --bg2
-    backgroundColor: isWin ? '#0fb8ab' : '#ffffff',
+    backgroundColor: isWin ? '#37ac6f' : '#ffffff',
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     ...(isWin ? {
       titleBarOverlay: {
-        color: '#0fb8ab',
+        color: '#37ac6f',
         symbolColor: '#ffffff',
         height: 36,
       }

@@ -571,7 +571,7 @@ export function DesktopPage({ conn, streamInfo, stats, initialCodec = 'jpeg', tr
           <button
             onClick={handleDownloadClipboardFiles}
             style={{
-              background: '#0d9488',
+              background: '#37ac6f',
               color: '#fff',
               border: 'none',
               borderRadius: 6,
@@ -759,7 +759,7 @@ const styles: Record<string, React.CSSProperties> = {
     position: 'absolute',
     inset: 0,
     zIndex: 300,
-    background: 'rgba(13, 148, 136, 0.18)',
+    background: 'rgba(55, 172, 111, 0.18)',
     border: '3px dashed rgba(20, 184, 166, 0.85)',
     backdropFilter: 'blur(2px)',
     WebkitBackdropFilter: 'blur(2px)',

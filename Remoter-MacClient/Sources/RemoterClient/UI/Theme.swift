@@ -1,7 +1,7 @@
 import AppKit
 
 /// Dark visual design system for Remoter-MacClient.
-/// Matches `#121419` background, `#1A1E26` surface, `#252A36` elevated, and `#0FB8AB` teal accent.
+/// Matches `#121419` background, `#1A1E26` surface, `#252A36` elevated, and `#37AC6F` green accent.
 public enum Theme {
     // MARK: - Color Palette
     // Follows the system appearance like the Web client (`system` theme): dark values are the
@@ -20,9 +20,9 @@ public enum Theme {
     public static let inputBackground = dyn(dark: 0x151820, light: 0xEEEEEF)
     public static let hover           = dyn(dark: 0x2C3240, light: 0xE1E1E2)
     public static let border          = dyn(dark: 0x2E3545, light: 0xE1E1E2)
-    public static let accent          = dyn(dark: 0x0FB8AB, light: 0x0D9488)
-    public static let accentHover     = dyn(dark: 0x0DA094, light: 0x0F766E)
-    public static let accentDim       = dyn(dark: 0x0FB8AB, light: 0x0D9488, darkAlpha: 0.18, lightAlpha: 0.14)
+    public static let accent          = dyn(dark: 0x37AC6F, light: 0x37AC6F)
+    public static let accentHover     = dyn(dark: 0x2F9A62, light: 0x2F9A62)
+    public static let accentDim       = dyn(dark: 0x37AC6F, light: 0x37AC6F, darkAlpha: 0.18, lightAlpha: 0.14)
     /// Text on top of a solid accent fill (primary buttons).
     public static let onAccent        = dyn(dark: 0x0A1014, light: 0xFFFFFF)
     public static let danger          = dyn(dark: 0xE04848, light: 0xDC2626)
@@ -38,10 +38,10 @@ public enum Theme {
     /// Letterbox area around the remote picture (Web `--canvas-surround`).
     public static let videoBackground = dyn(dark: 0x0B0D11, light: 0xE6E6E8)
     /// Selected segment: solid brand fill in light mode, tinted fill + accent border in dark mode.
-    public static let tabSelectedFill = dyn(dark: 0x0FB8AB, light: 0x0D9488, darkAlpha: 0.18)
-    public static let tabSelectedText = dyn(dark: 0x0FB8AB, light: 0xFFFFFF)
+    public static let tabSelectedFill = dyn(dark: 0x37AC6F, light: 0x37AC6F, darkAlpha: 0.18)
+    public static let tabSelectedText = dyn(dark: 0x37AC6F, light: 0xFFFFFF)
     /// Saved-account banner outline: dark mode only, light mode separates by fill.
-    public static let bannerBorder    = dyn(dark: 0x0FB8AB, light: 0x0D9488, lightAlpha: 0)
+    public static let bannerBorder    = dyn(dark: 0x37AC6F, light: 0x37AC6F, lightAlpha: 0)
     public static let hudBackground   = dyn(dark: 0x161A22, light: 0xFAFAFA, darkAlpha: 0.92, lightAlpha: 0.92)
 
     /// Only for overlays drawn on top of the video (stats HUD), which stay dark in both themes.
@@ -91,7 +91,7 @@ public enum Theme {
         field.backgroundColor = inputBackground
         field.drawsBackground = true
         field.isBezeled = false
-        field.focusRingType = .exterior
+        field.focusRingType = .none
         field.wantsLayer = true
         applyFieldColors(field)
         field.layer?.borderWidth = 1
@@ -161,10 +161,20 @@ public enum Theme {
         return view
     }
 
-    static func applyFieldColors(_ field: NSTextField) {
+    static func applyFieldColors(_ field: NSTextField, focused: Bool? = nil) {
+        let isFocused = focused ?? (field.currentEditor() != nil)
         field.effectiveAppearance.performAsCurrentDrawingAppearance {
             field.layer?.backgroundColor = inputBackground.cgColor
-            field.layer?.borderColor = border.cgColor
+            field.layer?.borderColor = (isFocused ? accent : border).cgColor
+        }
+    }
+
+    /// 聚焦时用品牌绿描边、选区和光标，替代系统蓝色聚焦框。
+    static func applyFocusStyle(_ field: NSTextField) {
+        applyFieldColors(field, focused: true)
+        if let editor = field.currentEditor() as? NSTextView {
+            editor.selectedTextAttributes = [.backgroundColor: accent.withAlphaComponent(0.28)]
+            editor.insertionPointColor = accent
         }
     }
 
@@ -527,6 +537,15 @@ final class CenteredSecureTextFieldCell: NSSecureTextFieldCell {
 }
 
 final class ThemedTextField: NSTextField {
+    override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted { Theme.applyFocusStyle(self) }
+        return accepted
+    }
+    override func textDidEndEditing(_ notification: Notification) {
+        super.textDidEndEditing(notification)
+        Theme.applyFieldColors(self, focused: false)
+    }
     override class var cellClass: AnyClass? {
         get { CenteredTextFieldCell.self }
         set {}
@@ -542,6 +561,15 @@ final class ThemedTextField: NSTextField {
 }
 
 final class ThemedSecureTextField: NSSecureTextField {
+    override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted { Theme.applyFocusStyle(self) }
+        return accepted
+    }
+    override func textDidEndEditing(_ notification: Notification) {
+        super.textDidEndEditing(notification)
+        Theme.applyFieldColors(self, focused: false)
+    }
     override class var cellClass: AnyClass? {
         get { CenteredSecureTextFieldCell.self }
         set {}

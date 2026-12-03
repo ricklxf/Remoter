@@ -355,7 +355,7 @@ function QualityMenu({
                       cursor: 'pointer',
                       fontFamily: 'inherit',
                       whiteSpace: 'nowrap',
-                      background: active ? '#0d9488' : 'transparent',
+                      background: active ? '#37ac6f' : 'transparent',
                       color: active ? '#fff' : 'var(--ov-text)',
                       transition: 'background 0.15s, color 0.15s',
                     }}
@@ -931,7 +931,7 @@ function Toggle({ checked, onToggle }: { checked: boolean; onToggle: () => void 
       onClick={e => { e.stopPropagation(); onToggle() }}
       style={{
         width: 32, height: 18, borderRadius: 9, flexShrink: 0,
-        background: checked ? '#0fb8ab' : 'var(--ov-sep)',
+        background: checked ? '#37ac6f' : 'var(--ov-sep)',
         position: 'relative', cursor: 'pointer',
         transition: 'background 0.2s',
       }}
@@ -983,7 +983,7 @@ function AutoSelect<T>({ value, auto, options, formatValue, width, onChange }: {
             onClick={() => { onChange(value, true); setOpen(false) }}
           >
             <span>{`自动 (${formatValue(value)})`}</span>
-            {auto && <span style={{ color: '#0d9488', fontSize: 11 }}>✓</span>}
+            {auto && <span style={{ color: '#37ac6f', fontSize: 11 }}>✓</span>}
           </button>
           {options.map(o => {
             const active = !auto && o === value
@@ -1184,7 +1184,7 @@ const s: Record<string, React.CSSProperties> = {
     padding: '5px 8px', borderRadius: 8, fontSize: 16,
     cursor: 'pointer', transition: 'background 0.1s',
   },
-  btnActive: { background: 'rgba(13,148,136,0.13)', color: '#0d9488' },
+  btnActive: { background: 'rgba(55,172,111,0.13)', color: '#37ac6f' },
   badge: {
     position: 'absolute', top: 2, right: 2,
     background: '#e94560', color: '#fff',

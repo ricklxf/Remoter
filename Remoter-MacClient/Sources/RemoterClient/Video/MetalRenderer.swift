@@ -437,7 +437,7 @@ public final class MetalRendererView: MTKView, MTKViewDelegate, NSTextInputClien
         }
     }
 
-    /// Letterbox color follows the theme (Web `--canvas-surround`): near-black in dark, pale teal in light.
+    /// Letterbox color follows the theme (Web `--canvas-surround`): near-black in dark, neutral gray in light.
     private func updateClearColor() {
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         self.clearColor = isDark

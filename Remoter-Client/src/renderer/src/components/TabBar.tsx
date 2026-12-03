@@ -28,7 +28,7 @@ const isMac = window.remoterAPI?.platform === 'darwin'
 
 function rttColor(rttMs: number): string {
   const level = rttMs <= 0 ? 0 : rttMs < 50 ? 4 : rttMs < 120 ? 3 : rttMs < 250 ? 2 : 1
-  return level >= 3 ? TEAL_DARK : level === 2 ? '#d97706' : '#dc2626'
+  return level >= 3 ? ACCENT : level === 2 ? '#d97706' : '#dc2626'
 }
 
 function SignalBars({ rttMs }: { rttMs: number }) {
@@ -171,7 +171,7 @@ function TabItem({ tab, active, canClose, onSelect, onClose, onDisconnect, onTog
         background: active ? 'var(--bg)' : 'rgba(255,255,255,0.14)',
         boxShadow: dragOver
           ? 'inset 2px 0 0 #fff'
-          : active ? `inset 0 2px 0 ${TEAL_DARK}` : undefined,
+          : active ? `inset 0 2px 0 ${ACCENT}` : undefined,
       }}
       onClick={onSelect}
       onMouseDown={e => { if (e.button === 1) { e.preventDefault(); handleX() } }}
@@ -197,7 +197,7 @@ function TabItem({ tab, active, canClose, onSelect, onClose, onDisconnect, onTog
         <>
           {rtt > 0 && <SignalBars rttMs={rtt} />}
           {rtt > 0 && <span style={{ ...s.rttText, color: rttColor(rtt) }}>{rtt}ms</span>}
-          <span style={{ ...s.hdBadge, background: active ? TEAL_DARK : 'rgba(255,255,255,0.25)', color: '#fff' }}>HD</span>
+          <span style={{ ...s.hdBadge, background: active ? ACCENT : 'rgba(255,255,255,0.25)', color: '#fff' }}>HD</span>
           <button
             style={{ ...s.iconBtn, color: textColor }}
             onClick={e => { e.stopPropagation(); onToggleMute() }}
@@ -292,7 +292,7 @@ export function TabBar({ tabs, activeId, onSelect, onClose, onDisconnect, onTogg
 
 // ─── Styles ─────────────────────────────────────────────────────────
 
-const TEAL_DARK = '#0d9488'
+const ACCENT = '#37ac6f'
 const BAR_BG = 'var(--bar-bg)'
 
 const s: Record<string, React.CSSProperties> = {

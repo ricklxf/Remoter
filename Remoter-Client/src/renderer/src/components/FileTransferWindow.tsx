@@ -133,7 +133,7 @@ const fl: Record<string, React.CSSProperties> = {
   header: { display: 'flex', padding: '4px 10px', fontSize: 11, color: '#8899aa', borderBottom: '1px solid #e6e6e8', background: '#eeeeef', flexShrink: 0, fontWeight: 600 },
   body:   { flex: 1, overflowY: 'auto', background: '#fff' },
   row:    { display: 'flex', padding: '5px 10px', fontSize: 12, cursor: 'default', borderBottom: '1px solid #eeeeef' },
-  rowSel: { background: '#0d9488' },
+  rowSel: { background: '#37ac6f' },
   empty:  { padding: 20, color: '#aaa', fontSize: 12, textAlign: 'center' },
 }
 
@@ -621,7 +621,7 @@ const w: Record<string, React.CSSProperties> = {
     display: 'flex', alignItems: 'center',
     padding: '0 12px',
     height: 40,
-    background: 'linear-gradient(180deg, #2dd4bf 0%, #0fb8ab 100%)',
+    background: 'linear-gradient(180deg, #4cbf82 0%, #37ac6f 100%)',
     flexShrink: 0,
   },
   headerSide: { display: 'flex', alignItems: 'center', gap: 6, flex: 1 },
@@ -647,11 +647,11 @@ const w: Record<string, React.CSSProperties> = {
   },
   sendBtn: {
     padding: '4px 16px', borderRadius: 6, fontSize: 12, fontWeight: 600,
-    background: '#0d9488', color: '#fff', cursor: 'pointer',
+    background: '#37ac6f', color: '#fff', cursor: 'pointer',
   },
   recvBtn: {
     padding: '4px 16px', borderRadius: 6, fontSize: 12, fontWeight: 600,
-    background: '#e6faf8', color: '#0d9488', border: '1px solid #99e0d8', cursor: 'pointer',
+    background: '#e8f6ef', color: '#37ac6f', border: '1px solid #a8dcc0', cursor: 'pointer',
   },
   loading: {
     flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -670,7 +670,7 @@ const w: Record<string, React.CSSProperties> = {
   },
   tabBtnActive: {
     color: '#1a1a1c', fontWeight: 600,
-    borderBottom: '2px solid #0d9488', background: '#fff',
+    borderBottom: '2px solid #37ac6f', background: '#fff',
   },
   tabContent: { flex: 1, overflowY: 'auto', background: '#fff' },
 }

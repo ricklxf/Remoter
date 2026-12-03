@@ -30,7 +30,7 @@ A personal remote desktop tool for controlling Mac or Windows from any device.
 - **Clipboard sync** — bidirectional text + image auto-sync across all four clients (≤4MB PNG)
 - **Multi-tab** — manage multiple remote sessions; hover a tab to see live latency / fps / connection duration
 - **Theme** — follows system / light / dark, applied instantly
-- **Light palette** — layered neutral grays (inspired by WeChat), faint borders, solid brand-teal fill with white text for selected items, lighter secondary text; same on all four clients, dark theme unchanged
+- **Light palette** — layered neutral grays (inspired by WeChat), faint borders, solid brand-green fill with white text for selected items, lighter secondary text; same on all four clients, accent color is `#37AC6F` in both light and dark themes (matches the BeeIME candidate highlight; white text contrast about 2.9:1); also applied to the Windows host UI, dark backgrounds unchanged
 
 ---
 

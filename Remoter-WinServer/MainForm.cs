@@ -18,7 +18,7 @@ namespace RemoterWin;
 /// <summary>
 /// Clean single-card control panel for Remoter-WinServer matching the Remoter login UI:
 /// - Bee mascot logo + "Remoter" title + live status pill badge
-/// - Teal-accented live telemetry &amp; LAN address card with one-click copy
+/// - Green-accented live telemetry &amp; LAN address card with one-click copy
 /// - Structured settings card (PIN toggle/refresh, Web port, adaptive quality, CPU cap, open logs)
 /// - Full-width primary Start/Stop button, Save/Exit secondary actions, and system tray support
 /// </summary>
@@ -31,8 +31,8 @@ public partial class MainForm : Form
     private static readonly Color BgSection    = Color.FromArgb(248, 250, 252); // #F8FAFC
     private static readonly Color BorderSubtle = Color.FromArgb(203, 213, 225); // #CBD5E1
     private static readonly Color BorderLight  = Color.FromArgb(226, 232, 240); // #E2E8F0
-    private static readonly Color Primary      = Color.FromArgb(13, 148, 136);  // #0D9488
-    private static readonly Color PrimaryHover = Color.FromArgb(15, 118, 110);  // #0F766E
+    private static readonly Color Primary      = Color.FromArgb(55, 172, 111);  // #37AC6F
+    private static readonly Color PrimaryHover = Color.FromArgb(47, 154, 98);  // #2F9A62
     private static readonly Color Danger       = Color.FromArgb(220, 38, 38);   // #DC2626
     private static readonly Color DangerHover  = Color.FromArgb(185, 28, 28);   // #B91C1C
     private static readonly Color TextDark     = Color.FromArgb(17, 24, 39);    // #111827

@@ -34,9 +34,9 @@ public static class DarkTheme
     public static readonly Color InputBg      = Pick(Color.FromArgb(238, 238, 239), Color.FromArgb(22, 33, 62));   // --ov-input-bg #EEEEEF / #16213E
     public static readonly Color HoverBg      = Pick(Color.FromArgb(225, 225, 226), Color.FromArgb(22, 33, 62));   // hover     #E1E1E2 / #16213E
     public static readonly Color BorderColor  = Pick(Color.FromArgb(225, 225, 226), Color.FromArgb(51, 51, 68));   // --border  #E1E1E2 / #333344
-    public static readonly Color Accent       = Color.FromArgb(13, 148, 136);  // --primary #0D9488
-    public static readonly Color AccentHover  = Color.FromArgb(15, 118, 110);  // #0F766E
-    public static readonly Color ActiveBg     = Pick(Color.FromArgb(204, 251, 241), Color.FromArgb(19, 78, 74)); // toggle "on" fill
+    public static readonly Color Accent       = Color.FromArgb(55, 172, 111);  // --primary #37AC6F
+    public static readonly Color AccentHover  = Color.FromArgb(47, 154, 98);  // #2F9A62
+    public static readonly Color ActiveBg     = Pick(Color.FromArgb(223, 242, 232), Color.FromArgb(30, 77, 54)); // toggle "on" fill
     public static readonly Color Danger       = Color.FromArgb(220, 38, 38);   // #DC2626
     public static readonly Color DangerHover  = Color.FromArgb(185, 28, 28);   // #B91C1C
     public static readonly Color TextPrimary  = Pick(Color.FromArgb(26, 26, 28),    Color.FromArgb(234, 234, 234)); // --text  #1A1A1C / #EAEAEA

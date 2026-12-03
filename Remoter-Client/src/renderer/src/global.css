@@ -1,12 +1,12 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bar-bg:   #0fb8ab;
+  --bar-bg:   #37ac6f;
   --bg:       #e6e6e8;
   --bg2:      #fafafa;
   --bg3:      #eeeeef;
   --accent:   #d8d8d8;
-  --primary:  #0d9488;
+  --primary:  #37ac6f;
   --text:     #1a1a1c;
   --text2:    #727273;
   --border:   #e1e1e2;
@@ -65,8 +65,8 @@
   --sel-bg:        var(--bg);
   --sel-text:      var(--text);
   --sel-bdr:       var(--primary);
-  --menu-sel-bg:   rgba(13,148,136,0.07);
-  --menu-sel-text: #0d9488;
+  --menu-sel-bg:   rgba(55,172,111,0.07);
+  --menu-sel-text: #37ac6f;
   --banner-bdr:    var(--primary);
   --scroll-thumb:  #cbd5e1;
   --accent:        #e2e8f0;

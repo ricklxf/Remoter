@@ -10,7 +10,7 @@ namespace RemoterWinClient.UI;
 /// - Bee mascot logo + "Remoter" title + "远程控制 · 超清 2K · 60fps" subtitle
 /// - Direct (LAN) / Relay (WAN) segmented mode tabs
 /// - Rounded address input (auto-parses wss://host:port or bare IP)
-/// - Teal-bordered saved device &amp; account card with model badge, dropdown switcher, inline Note &amp; Forget
+/// - Saved device &amp; account card with model badge, dropdown switcher, inline Note &amp; Forget
 /// - PIN / Credentials auth tabs with Remember Device toggle &amp; token persistence
 /// </summary>
 public sealed class ConnectForm : Form
@@ -24,8 +24,8 @@ public sealed class ConnectForm : Form
     private static readonly Color BorderSubtle = Pick(Color.FromArgb(225, 225, 226), Color.FromArgb(51, 51, 68));   // --border  #E1E1E2 / #333344
     private static readonly Color BorderLight  = Pick(Color.FromArgb(230, 230, 232), Color.FromArgb(42, 42, 62));   // --accent  #E6E6E8 / #2A2A3E
     private static readonly Color HoverFill    = Pick(Color.FromArgb(225, 225, 226), Color.FromArgb(42, 42, 62));
-    private static readonly Color Primary      = Color.FromArgb(13, 148, 136);  // --primary #0D9488
-    private static readonly Color PrimaryHover = Color.FromArgb(15, 118, 110);  // #0F766E
+    private static readonly Color Primary      = Color.FromArgb(55, 172, 111);  // --primary #37AC6F
+    private static readonly Color PrimaryHover = Color.FromArgb(47, 154, 98);  // #2F9A62
     private static readonly Color TextDark     = Pick(Color.FromArgb(26, 26, 28),    Color.FromArgb(234, 234, 234)); // --text  #1A1A1C / #EAEAEA
     private static readonly Color TextMuted    = Pick(Color.FromArgb(114, 114, 115), Color.FromArgb(160, 160, 176)); // --text2 #727273 / #A0A0B0
     private static readonly Color ErrorBg      = Pick(Color.FromArgb(254, 242, 242), Color.FromArgb(59, 18, 25));   // #FEF2F2 / #3B1219

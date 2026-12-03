@@ -228,7 +228,7 @@ cd Remoter-Client && npm run build:web   # 输出到 Remoter-Server/public/
 
 **系统要求：** macOS 14 Sonoma+，Swift 5.9+（仅需 CommandLineTools，零外部 SPM 依赖）
 
-基于 **Swift / AppKit + VideoToolbox 硬件解码 + Metal 零拷贝渲染 + AudioToolbox / AVAudioEngine** 构建，支持 H.264 / H.265、CAS 锐化、4:4:4/HDR 协议、原生触控板高精度滚动、游戏鼠标指针锁定（`⌃⌥↩`）与本地输入法组词（统一用控制端输入法，只发定稿文字；CapsLock 只在本地生效）。详见 [Remoter-MacClient/README.md](Remoter-MacClient/README.md)。
+基于 **Swift / AppKit + VideoToolbox 硬件解码 + Metal 零拷贝渲染 + AudioToolbox / AVAudioEngine** 构建，支持 H.264 / H.265、CAS 锐化、4:4:4/HDR 协议、原生触控板高精度滚动、游戏鼠标指针锁定（`⌃⌥↩`）与本地输入法组词（统一用控制端输入法，只发定稿文字；CapsLock 只在本地生效）。连接后窗口直接最大化（与 Win / Electron 客户端一致，不进入系统全屏）。详见 [Remoter-MacClient/README.md](Remoter-MacClient/README.md)。
 
 ```bash
 cd Remoter-MacClient

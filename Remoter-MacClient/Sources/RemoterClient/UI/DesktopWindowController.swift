@@ -128,6 +128,10 @@ public final class DesktopWindowController: NSWindowController, NSWindowDelegate
     public func startSession() {
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
+        // 与 Win / Electron 客户端一致：连接后直接最大化（铺满屏幕可用区域，不进入系统全屏）
+        if window?.isZoomed == false {
+            window?.zoom(nil)
+        }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeFirstResponder(rendererView)
 

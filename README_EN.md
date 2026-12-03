@@ -226,7 +226,7 @@ Three hosting options: embed in Mac app, embed in Win exe, or host via relay ser
 
 **Requirements:** macOS 14 Sonoma+, Swift 5.9+ (CommandLineTools only, zero external SPM dependencies)
 
-Built with **Swift / AppKit + VideoToolbox hardware decoding + Metal zero-copy rendering + AudioToolbox / AVAudioEngine**. Supports H.264 / H.265, CAS sharpening, 4:4:4/HDR protocol, precision trackpad scrolling, game-mouse pointer lock (`⌃⌥↩`), and local IME composition (the controller's IME; only the final text is sent, CapsLock stays local). See [Remoter-MacClient/README.md](Remoter-MacClient/README.md) for details.
+Built with **Swift / AppKit + VideoToolbox hardware decoding + Metal zero-copy rendering + AudioToolbox / AVAudioEngine**. Supports H.264 / H.265, CAS sharpening, 4:4:4/HDR protocol, precision trackpad scrolling, game-mouse pointer lock (`⌃⌥↩`), and local IME composition (the controller's IME; only the final text is sent, CapsLock stays local). The session window opens maximized on connect (same as the Win / Electron clients; not system full screen). See [Remoter-MacClient/README.md](Remoter-MacClient/README.md) for details.
 
 ```bash
 cd Remoter-MacClient

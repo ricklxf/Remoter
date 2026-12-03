@@ -19,7 +19,11 @@ export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$PATH"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PKG_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"   # Remoter-MacServer/
 OUT_DIR="$PKG_DIR/build"
-APP_DIR="$OUT_DIR/RemoterAgent.app"
+FINAL_APP_DIR="$OUT_DIR/RemoterAgent.app"
+# 先在 stage 里组装并签名，最后原地同步到 FINAL_APP_DIR。不能先删掉整个 .app：
+# 开机自启项 com.remoter.agent 指向其中的可执行文件，文件一消失 macOS 就把自启项判为失效，
+# 重新登记后每次重装都弹 “RemoterAgent can run in the background”。
+APP_DIR="$OUT_DIR/stage/RemoterAgent.app"
 MACOS_DIR="$APP_DIR/Contents/MacOS"
 FW_DIR="$APP_DIR/Contents/Frameworks"
 # AppVersion.swift is synced at commit time (pre-commit hook, alongside
@@ -45,8 +49,7 @@ swift build \
 
 BUILD_DIR="$PKG_DIR/.build/$CONFIG"
 
-# ── 清理旧 bundle ─────────────────────────────────────────────────────────
-rm -rf "$APP_DIR"
+# ── 准备 stage ────────────────────────────────────────────────────────────
 mkdir -p "$MACOS_DIR" "$FW_DIR"
 
 # ── 拷贝可执行文件 ────────────────────────────────────────────────────────
@@ -54,7 +57,7 @@ cp "$BUILD_DIR/RemoterAgent" "$MACOS_DIR/RemoterAgent"
 
 # ── 拷贝 WebRTC.framework ─────────────────────────────────────────────────
 # @rpath 解析路径：@loader_path，即 binary 同目录
-cp -R "$BUILD_DIR/WebRTC.framework" "$MACOS_DIR/WebRTC.framework"
+rsync -a --delete "$BUILD_DIR/WebRTC.framework/" "$MACOS_DIR/WebRTC.framework/"
 
 # ── 写 Info.plist ─────────────────────────────────────────────────────────
 # LSUIElement = YES → 纯菜单栏 app，不在 Dock 显示，不在 App Switcher 显示
@@ -102,8 +105,6 @@ PLIST
 mkdir -p "$APP_DIR/Contents/Resources"
 cp "$PKG_DIR/Resources/AppIcon.icns" "$APP_DIR/Contents/Resources/AppIcon.icns"
 
-echo "✅ Built: $APP_DIR"
-
 # ── 嵌入 Web 客户端（可选）────────────────────────────────────────────────
 # Remoter-Server/public 是 build:web 的输出，在 .gitignore 里、从不提交——
 # 只跑 git pull 拉不到它。这里每次都从源码重新构建一遍，保证嵌入的是当前
@@ -128,9 +129,8 @@ RESOURCES_DIR="$APP_DIR/Contents/Resources"
 if [ -n "$WEB_DIST" ]; then
     echo ""
     echo "▶ 嵌入 Web 客户端…"
-    mkdir -p "$RESOURCES_DIR"
-    rm -rf "$RESOURCES_DIR/web"
-    cp -R "$WEB_DIST" "$RESOURCES_DIR/web"
+    mkdir -p "$RESOURCES_DIR/web"
+    rsync -a --delete "$WEB_DIST/" "$RESOURCES_DIR/web/"
     echo "✅ Web 客户端已嵌入（浏览器访问 https://<ip>:7788）"
 fi
 
@@ -191,11 +191,20 @@ if [ "$SIGNED_WITH_CERT" -eq 0 ]; then
 fi
 echo ""
 
+# ── 原地替换 ─────────────────────────────────────────────────────────────
+# rsync 按文件写临时文件再改名替换，.app 和可执行文件的路径始终存在（运行中的旧进程不受影响）。
+mkdir -p "$FINAL_APP_DIR"
+rsync -a --delete "$APP_DIR/" "$FINAL_APP_DIR/"
+codesign --verify --deep --strict "$FINAL_APP_DIR"
+APP_DIR="$FINAL_APP_DIR"
+echo "✅ Built: $APP_DIR"
+echo ""
+
 # ── 安装到 /Applications ──────────────────────────────────────────────────
 if [ "$INSTALL" -eq 1 ]; then
     echo "▶ Installing to /Applications…"
-    rm -rf "/Applications/RemoterAgent.app"
-    cp -R "$APP_DIR" "/Applications/RemoterAgent.app"
+    mkdir -p "/Applications/RemoterAgent.app"
+    rsync -a --delete "$APP_DIR/" "/Applications/RemoterAgent.app/"
     echo "✅ Installed: /Applications/RemoterAgent.app"
     echo ""
 fi

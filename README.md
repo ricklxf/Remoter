@@ -119,6 +119,7 @@ open Remoter-MacServer/build/RemoterAgent.app --args --pin 123456  # 指定 PIN
 
 - **macOS 15+ 只能看到桌面壁纸**：`CGDisplayCreateImage` 在 macOS 15 会话授权未通过时返回纯壁纸帧；已迁移至 `ScreenCaptureKit (SCStream)`，可触发正确的会话授权弹窗。
 - **PAM `pam_start("login")` 非 root 进程鉴权失败**：`"login"` 服务要求特权进程；已改用 `/usr/bin/dscl . -authonly`，无需 root，兼容本地账号和 Apple ID 账号。
+- **每次重装都弹 “RemoterAgent can run in the background”**：打包脚本先 `rm -rf` 整个 `.app` 再重建，开机自启项指向的可执行文件一度消失，macOS 把自启项判为失效并重新登记（换固定签名证书也没用）。改为在 `build/stage` 里组装签名，再用 `rsync` 原地替换，`.app` 路径始终存在。
 - **两个权限弹窗同时出现**：改为顺序申请：先等屏幕录制 `await`，再请求辅助功能。
 - **SCStream 的 CVPixelBuffer 不能跨异步队列持有**：回调返回后底层 IOSurface 会被池子复用，异步派发去编码会读到被下一帧覆盖到一半的数据（表现为随机位置花屏）；必须在回调内同步提交给 VideoToolbox。
 - **VideoToolbox 编码回调线程不能做网络发送**：回调不返回，VT 内部队列不释放空位，下游网络一慢编码提交就被拖死（帧率周期性崩到个位数）；已把发送挪到独立队列。

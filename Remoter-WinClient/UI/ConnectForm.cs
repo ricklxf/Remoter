@@ -17,17 +17,17 @@ public sealed class ConnectForm : Form
 {
     // Palette matching Web global.css (:root / [data-theme="dark"]); follows the Windows light/dark setting.
     private static Color Pick(Color light, Color dark) => DarkTheme.IsDark ? dark : light;
-    private static readonly Color BgOuter      = Pick(Color.FromArgb(240, 244, 248), Color.FromArgb(15, 15, 26));   // --bg      #F0F4F8 / #0F0F1A
-    private static readonly Color BgCard       = Pick(Color.White,                   Color.FromArgb(26, 26, 46));   // --bg2     #FFFFFF / #1A1A2E
-    private static readonly Color BgSubtle     = Pick(Color.FromArgb(241, 245, 249), Color.FromArgb(22, 33, 62));   // --bg3     #F1F5F9 / #16213E
-    private static readonly Color BgSavedCard  = Pick(Color.FromArgb(241, 245, 249), Color.FromArgb(22, 33, 62));   // --bg3
-    private static readonly Color BorderSubtle = Pick(Color.FromArgb(209, 213, 219), Color.FromArgb(51, 51, 68));   // --border  #D1D5DB / #333344
-    private static readonly Color BorderLight  = Pick(Color.FromArgb(226, 232, 240), Color.FromArgb(42, 42, 62));   // --accent  #E2E8F0 / #2A2A3E
-    private static readonly Color HoverFill    = Pick(Color.FromArgb(226, 232, 240), Color.FromArgb(42, 42, 62));
+    private static readonly Color BgOuter      = Pick(Color.FromArgb(230, 230, 232), Color.FromArgb(15, 15, 26));   // --bg      #E6E6E8 / #0F0F1A
+    private static readonly Color BgCard       = Pick(Color.FromArgb(250, 250, 250),                   Color.FromArgb(26, 26, 46));   // --bg2     #FAFAFA / #1A1A2E
+    private static readonly Color BgSubtle     = Pick(Color.FromArgb(238, 238, 239), Color.FromArgb(22, 33, 62));   // --bg3     #EEEEEF / #16213E
+    private static readonly Color BgSavedCard  = Pick(Color.FromArgb(238, 238, 239), Color.FromArgb(22, 33, 62));   // --bg3
+    private static readonly Color BorderSubtle = Pick(Color.FromArgb(225, 225, 226), Color.FromArgb(51, 51, 68));   // --border  #E1E1E2 / #333344
+    private static readonly Color BorderLight  = Pick(Color.FromArgb(230, 230, 232), Color.FromArgb(42, 42, 62));   // --accent  #E6E6E8 / #2A2A3E
+    private static readonly Color HoverFill    = Pick(Color.FromArgb(225, 225, 226), Color.FromArgb(42, 42, 62));
     private static readonly Color Primary      = Color.FromArgb(13, 148, 136);  // --primary #0D9488
     private static readonly Color PrimaryHover = Color.FromArgb(15, 118, 110);  // #0F766E
-    private static readonly Color TextDark     = Pick(Color.FromArgb(26, 26, 46),    Color.FromArgb(234, 234, 234)); // --text  #1A1A2E / #EAEAEA
-    private static readonly Color TextMuted    = Pick(Color.FromArgb(100, 116, 139), Color.FromArgb(160, 160, 176)); // --text2 #64748B / #A0A0B0
+    private static readonly Color TextDark     = Pick(Color.FromArgb(26, 26, 28),    Color.FromArgb(234, 234, 234)); // --text  #1A1A1C / #EAEAEA
+    private static readonly Color TextMuted    = Pick(Color.FromArgb(114, 114, 115), Color.FromArgb(160, 160, 176)); // --text2 #727273 / #A0A0B0
     private static readonly Color ErrorBg      = Pick(Color.FromArgb(254, 242, 242), Color.FromArgb(59, 18, 25));   // #FEF2F2 / #3B1219
     private static readonly Color ErrorBorder  = Pick(Color.FromArgb(254, 202, 202), Color.FromArgb(127, 29, 29));  // #FECACA / #7F1D1D
     private static readonly Color ErrorText    = Pick(Color.FromArgb(220, 38, 38),   Color.FromArgb(248, 113, 113)); // #DC2626 / #F87171
@@ -219,12 +219,12 @@ public sealed class ConnectForm : Form
         _sessionIdInput.InnerTextBox.CharacterCasing = CharacterCasing.Upper;
         _sessionIdInput.InnerTextBox.MaxLength = 12;
 
-        // ── Saved Device Banner Card (teal border) ──
+        // ── Saved Device Banner Card（浅色靠底色分区、不描边；深色保留品牌色描边）──
         _savedCard = new SavedDeviceCardPanel
         {
             Width = InnerWidth,
             BackColor = BgSavedCard,
-            BorderColor = Primary,
+            BorderColor = DarkTheme.IsDark ? Primary : BgSavedCard,
             CornerRadius = 10,
         };
 
@@ -1166,9 +1166,10 @@ public sealed class ConnectForm : Form
     {
         if (active)
         {
-            btn.FillColor = BgCard;
-            btn.HoverFillColor = BgSavedCard;
-            btn.TextColor = TextDark;
+            // 浅色：选中项品牌色实底白字；深色保持描边样式
+            btn.FillColor = DarkTheme.IsDark ? BgCard : Primary;
+            btn.HoverFillColor = DarkTheme.IsDark ? BgSavedCard : PrimaryHover;
+            btn.TextColor = DarkTheme.IsDark ? TextDark : Color.White;
             btn.BorderColor = Primary;
             btn.BorderWidth = 1.2f;
         }

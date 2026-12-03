@@ -54,7 +54,7 @@ public final class ConnectWindowController: NSWindowController, NSTextFieldDeleg
 
     // Auth
     private let authTabsRow = NSStackView()
-    private let pinTab = Theme.makeButton(title: "PIN 码", style: .toolbarActive, fontSize: 12)
+    private let pinTab = Theme.makeButton(title: "PIN 码", style: .tabSelected, fontSize: 12)
     private let credentialsTab = Theme.makeButton(title: "账户密码", style: .toolbar, fontSize: 12)
     private let pinField = Theme.makeTextField(placeholder: "输入 6 位 PIN", secure: true)
     private let usernameField = Theme.makeTextField(placeholder: "Windows / macOS 账户名")
@@ -280,7 +280,7 @@ public final class ConnectWindowController: NSWindowController, NSTextFieldDeleg
 
     private func buildSavedBanner() {
         savedBanner.fillColor = Theme.elevated
-        savedBanner.strokeColor = Theme.accent
+        savedBanner.strokeColor = Theme.bannerBorder
         savedBanner.strokeWidth = 1
         savedBanner.cornerRadius = 10
         savedBanner.translatesAutoresizingMaskIntoConstraints = false
@@ -406,8 +406,8 @@ public final class ConnectWindowController: NSWindowController, NSTextFieldDeleg
     private func refreshAll() {
         directTab.buttonStyle = isRelay ? .secondary : .primary
         relayTab.buttonStyle = isRelay ? .primary : .secondary
-        pinTab.buttonStyle = isCredentials ? .toolbar : .toolbarActive
-        credentialsTab.buttonStyle = isCredentials ? .toolbarActive : .toolbar
+        pinTab.buttonStyle = isCredentials ? .toolbar : .tabSelected
+        credentialsTab.buttonStyle = isCredentials ? .tabSelected : .toolbar
         directContainer.isHidden = isRelay
         relayContainer.isHidden = !isRelay
         updateAuthVisibility()

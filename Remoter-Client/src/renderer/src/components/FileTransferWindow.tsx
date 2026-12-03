@@ -75,9 +75,9 @@ function NavBar({ path, canBack, canForward, onBack, onForward, onUp, onRefresh,
   )
 }
 const nb: Record<string, React.CSSProperties> = {
-  bar:   { display: 'flex', alignItems: 'center', gap: 2, padding: '5px 8px', borderBottom: '1px solid #e0e4ea', background: '#f0f4f8' },
+  bar:   { display: 'flex', alignItems: 'center', gap: 2, padding: '5px 8px', borderBottom: '1px solid #e1e1e2', background: '#e6e6e8' },
   btn:   { background: 'transparent', color: '#4a5568', padding: '2px 7px', fontSize: 14, borderRadius: 4, border: '1px solid transparent', cursor: 'pointer' },
-  input: { flex: 1, fontSize: 12, padding: '3px 8px', background: '#fff', border: '1px solid #c8d0da', borderRadius: 4, color: '#1a1a2e' },
+  input: { flex: 1, fontSize: 12, padding: '3px 8px', background: '#fff', border: '1px solid #d8d8d8', borderRadius: 4, color: '#1a1a1c' },
 }
 
 // ─── FileList ────────────────────────────────────────────────────────
@@ -117,11 +117,11 @@ function FileList({ entries, selected, onSelect, onOpen }: {
           >
             <span style={{ flex: 3, display: 'flex', alignItems: 'center', gap: 5, overflow: 'hidden' }}>
               <span style={{ flexShrink: 0 }}>{fileIcon(entry)}</span>
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1a1a2e' }}>{entry.name}</span>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: selected.has(entry.name) ? '#fff' : '#1a1a1c' }}>{entry.name}</span>
             </span>
-            <span style={{ flex: 1, textAlign: 'right', color: '#6c757d' }}>{fmtBytes(entry.size)}</span>
-            <span style={{ flex: 1.5, color: '#6c757d' }}>{fileType(entry)}</span>
-            <span style={{ flex: 2, color: '#6c757d' }}>{fmtDate(entry.modified)}</span>
+            <span style={{ flex: 1, textAlign: 'right', color: selected.has(entry.name) ? '#fff' : '#727273' }}>{fmtBytes(entry.size)}</span>
+            <span style={{ flex: 1.5, color: selected.has(entry.name) ? '#fff' : '#727273' }}>{fileType(entry)}</span>
+            <span style={{ flex: 2, color: selected.has(entry.name) ? '#fff' : '#727273' }}>{fmtDate(entry.modified)}</span>
           </div>
         ))}
       </div>
@@ -130,10 +130,10 @@ function FileList({ entries, selected, onSelect, onOpen }: {
 }
 const fl: Record<string, React.CSSProperties> = {
   wrap:   { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' },
-  header: { display: 'flex', padding: '4px 10px', fontSize: 11, color: '#8899aa', borderBottom: '1px solid #e8ecf0', background: '#f8f9fa', flexShrink: 0, fontWeight: 600 },
+  header: { display: 'flex', padding: '4px 10px', fontSize: 11, color: '#8899aa', borderBottom: '1px solid #e6e6e8', background: '#eeeeef', flexShrink: 0, fontWeight: 600 },
   body:   { flex: 1, overflowY: 'auto', background: '#fff' },
-  row:    { display: 'flex', padding: '5px 10px', fontSize: 12, cursor: 'default', borderBottom: '1px solid #f0f2f5' },
-  rowSel: { background: 'rgba(87,144,213,0.12)' },
+  row:    { display: 'flex', padding: '5px 10px', fontSize: 12, cursor: 'default', borderBottom: '1px solid #eeeeef' },
+  rowSel: { background: '#0d9488' },
   empty:  { padding: 20, color: '#aaa', fontSize: 12, textAlign: 'center' },
 }
 
@@ -143,7 +143,7 @@ function StatusBar({ selected, total, showHidden, onToggleHidden }: {
   selected: number; total: number; showHidden: boolean; onToggleHidden: () => void
 }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 10px', fontSize: 11, color: '#6c757d', borderTop: '1px solid #e0e4ea', background: '#f8f9fa', flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 10px', fontSize: 11, color: '#727273', borderTop: '1px solid #e1e1e2', background: '#eeeeef', flexShrink: 0 }}>
       <span>{selected > 0 ? `${selected} 个对象被选定` : `${total} 个对象`}</span>
       <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
         <input type="checkbox" checked={showHidden} onChange={onToggleHidden} style={{ margin: 0 }} />
@@ -160,10 +160,10 @@ function TransferItem({ t, onRetry }: { t: FileTransfer; onRetry?: (t: FileTrans
   const dir = t.direction === 'upload' ? '↑' : '↓'
   const color = t.error ? '#ef4444' : (t.direction === 'upload' ? '#3b82f6' : '#10b981')
   return (
-    <div style={{ padding: '7px 12px', borderBottom: '1px solid #f0f2f5', fontSize: 12 }}>
+    <div style={{ padding: '7px 12px', borderBottom: '1px solid #eeeeef', fontSize: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
         <span style={{ color, fontWeight: 700, fontSize: 13 }}>{dir}</span>
-        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1a1a2e' }} title={t.relPath ?? t.name}>
+        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1a1a1c' }} title={t.relPath ?? t.name}>
           {t.name}
         </span>
         {t.resumed && (
@@ -191,13 +191,13 @@ function TransferItem({ t, onRetry }: { t: FileTransfer; onRetry?: (t: FileTrans
             )}
           </>
         ) : (
-          <span style={{ color: '#6c757d', flexShrink: 0 }}>
+          <span style={{ color: '#727273', flexShrink: 0 }}>
             {t.done ? '完成' : `${Math.round(pct)}%`}
             {!t.done && t.speedBps > 0 && ` · ${fmtSpeed(t.speedBps)}`}
           </span>
         )}
       </div>
-      <div style={{ height: 3, background: '#e8ecf0', borderRadius: 2, overflow: 'hidden' }}>
+      <div style={{ height: 3, background: '#e6e6e8', borderRadius: 2, overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${pct}%`, background: t.error ? '#ef4444' : (t.done ? '#10b981' : color), borderRadius: 2, transition: 'width 0.2s' }} />
       </div>
     </div>
@@ -597,8 +597,8 @@ const wp: Record<string, React.CSSProperties> = {
   container: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' },
   dropZone:  { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 24, textAlign: 'center' },
   icon:      { fontSize: 40, marginBottom: 4 },
-  title:     { fontSize: 14, fontWeight: 600, color: '#1a1a2e', margin: 0 },
-  desc:      { fontSize: 12, color: '#6c757d', margin: 0 },
+  title:     { fontSize: 14, fontWeight: 600, color: '#1a1a1c', margin: 0 },
+  desc:      { fontSize: 12, color: '#727273', margin: 0 },
 }
 
 // ─── Styles ──────────────────────────────────────────────────────
@@ -640,10 +640,10 @@ const w: Record<string, React.CSSProperties> = {
   },
   panels: { flex: 1, display: 'flex', overflow: 'hidden' },
   panel:  { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' },
-  divider: { width: 1, background: '#e0e4ea', flexShrink: 0 },
+  divider: { width: 1, background: '#e1e1e2', flexShrink: 0 },
   actionBar: {
     display: 'flex', alignItems: 'center', padding: '5px 8px',
-    borderBottom: '1px solid #e8ecf0', background: '#f8f9fa', gap: 6,
+    borderBottom: '1px solid #e6e6e8', background: '#eeeeef', gap: 6,
   },
   sendBtn: {
     padding: '4px 16px', borderRadius: 6, fontSize: 12, fontWeight: 600,
@@ -659,17 +659,17 @@ const w: Record<string, React.CSSProperties> = {
   },
   bottom: {
     height: 150, flexShrink: 0, display: 'flex', flexDirection: 'column',
-    borderTop: '1px solid #e0e4ea',
+    borderTop: '1px solid #e1e1e2',
   },
   tabBar: {
-    display: 'flex', borderBottom: '1px solid #e8ecf0', flexShrink: 0, background: '#f8f9fa',
+    display: 'flex', borderBottom: '1px solid #e6e6e8', flexShrink: 0, background: '#eeeeef',
   },
   tabBtn: {
-    padding: '6px 16px', fontSize: 12, background: 'transparent', color: '#6c757d',
-    borderRight: '1px solid #e8ecf0', cursor: 'pointer',
+    padding: '6px 16px', fontSize: 12, background: 'transparent', color: '#727273',
+    borderRight: '1px solid #e6e6e8', cursor: 'pointer',
   },
   tabBtnActive: {
-    color: '#1a1a2e', fontWeight: 600,
+    color: '#1a1a1c', fontWeight: 600,
     borderBottom: '2px solid #0d9488', background: '#fff',
   },
   tabContent: { flex: 1, overflowY: 'auto', background: '#fff' },

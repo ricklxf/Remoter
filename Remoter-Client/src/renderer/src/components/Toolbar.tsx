@@ -480,7 +480,7 @@ function SharpnessSelect({ value, onChange }: { value: SharpnessLevel; onChange:
                 onClick={() => { onChange(o.level); setOpen(false) }}
               >
                 <span>{o.label}</span>
-                {active && <span style={{ color: '#0d9488', fontSize: 11 }}>✓</span>}
+                {active && <span style={{ color: 'var(--menu-sel-text)', fontSize: 11 }}>✓</span>}
               </button>
             )
           })}
@@ -526,7 +526,7 @@ function ZoomMenu({ zoom, onZoomChange }: { zoom: number; onZoomChange: (z: numb
                 onClick={() => { onZoomChange(z); setOpen(false) }}
               >
                 <span>{Math.round(z * 100)}%</span>
-                {active && <span style={{ color: '#0d9488', fontSize: 11 }}>✓</span>}
+                {active && <span style={{ color: 'var(--menu-sel-text)', fontSize: 11 }}>✓</span>}
               </button>
             )
           })}
@@ -584,7 +584,7 @@ function DisplaySelect({ displays, value, onChange }: {
                 onClick={() => { onChange(d.id); setOpen(false) }}
               >
                 <span>{d.name}（{d.width}×{d.height}）</span>
-                {active && <span style={{ color: '#0d9488', fontSize: 11 }}>✓</span>}
+                {active && <span style={{ color: 'var(--menu-sel-text)', fontSize: 11 }}>✓</span>}
               </button>
             )
           })}
@@ -630,7 +630,7 @@ function CodecSelect({ value, onChange }: { value: 'h264' | 'h265'; onChange: (c
                 onClick={() => { onChange(c); setOpen(false) }}
               >
                 <span>{label(c)}</span>
-                {active && <span style={{ color: '#0d9488', fontSize: 11 }}>✓</span>}
+                {active && <span style={{ color: 'var(--menu-sel-text)', fontSize: 11 }}>✓</span>}
               </button>
             )
           })}
@@ -994,7 +994,7 @@ function AutoSelect<T>({ value, auto, options, formatValue, width, onChange }: {
                 onClick={() => { onChange(o, false); setOpen(false) }}
               >
                 <span>{formatValue(o)}</span>
-                {active && <span style={{ color: '#0d9488', fontSize: 11 }}>✓</span>}
+                {active && <span style={{ color: 'var(--menu-sel-text)', fontSize: 11 }}>✓</span>}
               </button>
             )
           })}
@@ -1040,7 +1040,7 @@ function ResolutionSelect({ value, onChange }: { value: ResolutionTier; onChange
                 onClick={() => { onChange(o.tier); setOpen(false) }}
               >
                 <span>{o.label}</span>
-                {active && <span style={{ color: '#0d9488', fontSize: 11 }}>✓</span>}
+                {active && <span style={{ color: 'var(--menu-sel-text)', fontSize: 11 }}>✓</span>}
               </button>
             )
           })}
@@ -1081,7 +1081,7 @@ function ScaleModeSelect({ value, onChange }: { value: ScaleMode; onChange: (mod
                 onClick={() => { onChange(o.mode); setOpen(false) }}
               >
                 <span>{o.label}</span>
-                {active && <span style={{ color: '#0d9488', fontSize: 11 }}>✓</span>}
+                {active && <span style={{ color: 'var(--menu-sel-text)', fontSize: 11 }}>✓</span>}
               </button>
             )
           })}
@@ -1161,7 +1161,7 @@ const s: Record<string, React.CSSProperties> = {
     color: 'var(--ov-text)', background: 'transparent',
     cursor: 'pointer', whiteSpace: 'nowrap', gap: 12, fontFamily: 'inherit',
   },
-  dropItemActive: { color: '#0d9488', fontWeight: 600, background: 'rgba(13,148,136,0.07)' },
+  dropItemActive: { color: 'var(--menu-sel-text)', fontWeight: 600, background: 'var(--menu-sel-bg)' },
   // control menu items
   ctrlItem: {
     display: 'flex', alignItems: 'center', gap: 10,

@@ -221,7 +221,7 @@ export function ConnectPage({ onConnect, isConnecting, errorMsg }: Props) {
             <>
               {/* Connection card: machine info + saved accounts (only when accounts exist) */}
               {allAccounts.length > 0 && (
-              <div style={{ ...s.savedBanner, borderColor: 'var(--primary)' }}>
+              <div style={{ ...s.savedBanner, borderColor: 'var(--banner-bdr)' }}>
                 {machineInfo && (machineInfo.computerName || machineInfo.modelId) && selectedSaved !== null && (
                   <>
                     <div style={s.machineHeader}>
@@ -408,7 +408,7 @@ const s: Record<string, React.CSSProperties> = {
   // auth mode tabs
   authTabs:   { display: 'flex', gap: 6 },
   authTab:    { flex: 1, padding: '6px 0', borderRadius: 6, fontSize: 12, background: 'var(--bg3)', color: 'var(--text2)' },
-  authTabActive: { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--primary)' },
+  authTabActive: { background: 'var(--sel-bg)', color: 'var(--sel-text)', border: '1px solid var(--sel-bdr)' },
 
   rememberRow: {
     display: 'flex', alignItems: 'center', gap: 8,

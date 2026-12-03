@@ -14,12 +14,12 @@ public enum Theme {
         }
     }
 
-    public static let background      = dyn(dark: 0x121419, light: 0xF0F4F8)
-    public static let surface         = dyn(dark: 0x1A1E26, light: 0xFFFFFF)
-    public static let elevated        = dyn(dark: 0x252A36, light: 0xF1F5F9)
-    public static let inputBackground = dyn(dark: 0x151820, light: 0xF1F5F9)
-    public static let hover           = dyn(dark: 0x2C3240, light: 0xE2E8F0)
-    public static let border          = dyn(dark: 0x2E3545, light: 0xD1D5DB)
+    public static let background      = dyn(dark: 0x121419, light: 0xE6E6E8)
+    public static let surface         = dyn(dark: 0x1A1E26, light: 0xFAFAFA)
+    public static let elevated        = dyn(dark: 0x252A36, light: 0xEEEEEF)
+    public static let inputBackground = dyn(dark: 0x151820, light: 0xEEEEEF)
+    public static let hover           = dyn(dark: 0x2C3240, light: 0xE1E1E2)
+    public static let border          = dyn(dark: 0x2E3545, light: 0xE1E1E2)
     public static let accent          = dyn(dark: 0x0FB8AB, light: 0x0D9488)
     public static let accentHover     = dyn(dark: 0x0DA094, light: 0x0F766E)
     public static let accentDim       = dyn(dark: 0x0FB8AB, light: 0x0D9488, darkAlpha: 0.18, lightAlpha: 0.14)
@@ -33,11 +33,16 @@ public enum Theme {
     public static let warningDim      = dyn(dark: 0xF5B441, light: 0xD97706, darkAlpha: 0.18, lightAlpha: 0.14)
     public static let info            = dyn(dark: 0x38BDF8, light: 0x0284C7)
     public static let infoDim         = dyn(dark: 0x38BDF8, light: 0x0284C7, darkAlpha: 0.18, lightAlpha: 0.14)
-    public static let textPrimary     = dyn(dark: 0xE8ECF2, light: 0x1A1A2E)
-    public static let textMuted       = dyn(dark: 0x8C95A6, light: 0x64748B)
+    public static let textPrimary     = dyn(dark: 0xE8ECF2, light: 0x1A1A1C)
+    public static let textMuted       = dyn(dark: 0x8C95A6, light: 0x727273)
     /// Letterbox area around the remote picture (Web `--canvas-surround`).
-    public static let videoBackground = dyn(dark: 0x0B0D11, light: 0xE6F7F5)
-    public static let hudBackground   = dyn(dark: 0x161A22, light: 0xFFFFFF, darkAlpha: 0.92, lightAlpha: 0.92)
+    public static let videoBackground = dyn(dark: 0x0B0D11, light: 0xE6E6E8)
+    /// Selected segment: solid brand fill in light mode, tinted fill + accent border in dark mode.
+    public static let tabSelectedFill = dyn(dark: 0x0FB8AB, light: 0x0D9488, darkAlpha: 0.18)
+    public static let tabSelectedText = dyn(dark: 0x0FB8AB, light: 0xFFFFFF)
+    /// Saved-account banner outline: dark mode only, light mode separates by fill.
+    public static let bannerBorder    = dyn(dark: 0x0FB8AB, light: 0x0D9488, lightAlpha: 0)
+    public static let hudBackground   = dyn(dark: 0x161A22, light: 0xFAFAFA, darkAlpha: 0.92, lightAlpha: 0.92)
 
     /// Only for overlays drawn on top of the video (stats HUD), which stay dark in both themes.
     public static var darkAppearance: NSAppearance? {
@@ -105,6 +110,7 @@ public enum Theme {
         case danger
         case toolbar
         case toolbarActive
+        case tabSelected
         case ghost
     }
 
@@ -343,6 +349,12 @@ public final class ThemedButton: NSButton {
         case .toolbarActive:
             bg = isHovered ? Theme.accent.withAlphaComponent(0.28) : Theme.accentDim
             fg = Theme.accent
+            borderColor = Theme.accent.withAlphaComponent(0.7)
+            borderWidth = 1
+            radius = 6
+        case .tabSelected:
+            bg = Theme.tabSelectedFill
+            fg = Theme.tabSelectedText
             borderColor = Theme.accent.withAlphaComponent(0.7)
             borderWidth = 1
             radius = 6

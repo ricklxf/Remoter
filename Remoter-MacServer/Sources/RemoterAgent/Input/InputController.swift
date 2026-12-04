@@ -40,6 +40,10 @@ final class InputController {
     // 连击计数由被控端按时间和位置自行推算（客户端只发普通的按下/抬起）。
     private var clickCount: Int64 = 1
     private var lastClickDown: (button: String, point: CGPoint, at: TimeInterval)?
+    // 点击诊断：最近 2 秒的移动轨迹、本次按下时刻（移动与按键可能来自不同线程）。
+    private let traceLock = NSLock()
+    private var moveTrace: [(at: TimeInterval, point: CGPoint)] = []
+    private var pressedAt: TimeInterval = 0
     private lazy var smoothScroller = SmoothScrollEngine(controller: self)
 
     init(screenWidth: Int, screenHeight: Int, originX: Double = 0, originY: Double = 0) {
@@ -87,6 +91,7 @@ final class InputController {
         scrollLock.lock()
         lastMousePoint = pt
         scrollLock.unlock()
+        recordMove(pt)
         let src = CGEventSource(stateID: .hidSystemState)
         let (type, btn): (CGEventType, CGMouseButton) = switch dragging {
         case "right":  (.rightMouseDragged, .right)
@@ -122,13 +127,49 @@ final class InputController {
         // recognizers ignore the synthetic down/up as not a "real" click.
         if down { registerClickDown(button: button, point: pt) }
         e.setIntegerValueField(.mouseEventClickState, value: clickCount)
-        if down { logClick(button: button, x: x, y: y, point: pt) }
+        if down { logClick(button: button, x: x, y: y, point: pt) } else { logRelease(button: button, point: pt) }
         // Left clicks go to .cghidEventTap so Keybot's Ctrl+click → Cmd+click
         // rule (at .cgSessionEventTap) sees remote clicks too.
         let tap: CGEventTapLocation = (type == .leftMouseDown || type == .leftMouseUp)
             ? .cghidEventTap
             : .cgSessionEventTap
         timedPost(e, tap: tap)
+    }
+
+    private func recordMove(_ point: CGPoint) {
+        let now = ProcessInfo.processInfo.systemUptime
+        traceLock.lock()
+        defer { traceLock.unlock() }
+        moveTrace.append((now, point))
+        if let first = moveTrace.firstIndex(where: { now - $0.at <= 2 }), first > 0 {
+            moveTrace.removeFirst(first)
+        }
+    }
+
+    /// 点击前 2 秒的移动轨迹（最多抽 12 个点），格式 `-毫秒:(x,y)`：
+    /// 用来区分“光标确实移到了那里”和“凭空出现的一次点击”。
+    private func traceSummary() -> String {
+        let now = ProcessInfo.processInfo.systemUptime
+        traceLock.lock()
+        let recent = moveTrace.filter { now - $0.at <= 2 }
+        pressedAt = now
+        traceLock.unlock()
+        guard !recent.isEmpty else { return "moves=0" }
+        let step = max(1, Int((Double(recent.count) / 11).rounded(.up)))
+        var picked = stride(from: 0, to: recent.count, by: step).map { recent[$0] }
+        if (recent.count - 1) % step != 0 { picked.append(recent[recent.count - 1]) }
+        let path = picked
+            .map { String(format: "-%.0f:(%.0f,%.0f)", (now - $0.at) * 1000, $0.point.x, $0.point.y) }
+            .joined(separator: " ")
+        return "moves=\(recent.count) trail=\(path)"
+    }
+
+    private func logRelease(button: String, point: CGPoint) {
+        traceLock.lock()
+        let held = ProcessInfo.processInfo.systemUptime - pressedAt
+        traceLock.unlock()
+        ConnectionLogger.shared.logStep(sessionId: "input", step: "click_up",
+            detail: String(format: "%@ pt=(%.0f,%.0f) held_ms=%.0f", button, point.x, point.y, held * 1000))
     }
 
     private func registerClickDown(button: String, point: CGPoint) {
@@ -166,6 +207,7 @@ final class InputController {
                             button, x, y, point.x, point.y, clickCount,
                             mods.isEmpty ? "-" : mods, under.joined(separator: " > "))
         ConnectionLogger.shared.logStep(sessionId: "input", step: "click", detail: detail)
+        ConnectionLogger.shared.logStep(sessionId: "input", step: "click_trail", detail: traceSummary())
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             ConnectionLogger.shared.logStep(sessionId: "input", step: "click_front",
                 detail: NSWorkspace.shared.frontmostApplication?.localizedName ?? "?")

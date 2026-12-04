@@ -608,6 +608,7 @@ final class Session {
             input?.keyEvent(code: code, down: down, modifiers: mods)
 
         case .textInput(let text):
+            ConnectionLogger.shared.logStep(sessionId: "input", step: "text_input", detail: "chars=\(text.count)")
             guard inputEnabled else { break }
             input?.typeText(text)
 

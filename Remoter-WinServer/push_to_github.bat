@@ -12,7 +12,7 @@ echo.
 echo Step 2: Add GitHub remote repository
 echo Please make sure https://github.com/ricklxf/Remoter repository exists
 echo.
-pause
+set /p "_=Press Enter to continue..." & ver >nul
 
 git remote add origin https://github.com/ricklxf/Remoter.git
 
@@ -21,7 +21,7 @@ echo Step 3: Create Remoter-WinServer directory in the repo
 echo Note: This will push the current code to a new branch
 echo You may need to manually create the Remoter-WinServer folder on GitHub
 echo.
-pause
+set /p "_=Press Enter to continue..." & ver >nul
 
 echo.
 echo Step 4: Push to GitHub
@@ -51,4 +51,4 @@ echo.
 echo ========================================
 echo Done!
 echo ========================================
-pause
+set /p "_=Press Enter to exit..." & ver >nul

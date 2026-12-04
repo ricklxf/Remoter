@@ -26,7 +26,7 @@ if not exist "%exePath%" (
     echo        Path: %exePath%
     echo.
     echo        Please run build.bat first
-    pause
+    set /p "_=Press Enter to exit..." & ver >nul
     exit /b 1
 )
 
@@ -50,4 +50,4 @@ echo.
 
 echo ===== Restart Complete =====
 echo.
-pause
+set /p "_=Press Enter to exit..." & ver >nul

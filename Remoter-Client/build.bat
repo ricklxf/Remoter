@@ -31,7 +31,7 @@ if %buildAttempt% GEQ 3 (
     echo       ERROR: Build failed after 3 attempts
     echo       If this keeps happening, add an antivirus exclusion for this
     echo       folder and for %%LOCALAPPDATA%%\electron-builder\Cache
-    pause
+    set /p "_=Press Enter to exit..." & ver >nul
     exit /b 1
 )
 echo       Build attempt %buildAttempt% failed, waiting for AV scan to clear then retrying...
@@ -69,4 +69,4 @@ echo ===== Build Complete =====
 echo.
 echo Installer: %~dp0dist\Remoter-Setup-*.exe
 echo.
-pause
+set /p "_=Press Enter to exit..." & ver >nul

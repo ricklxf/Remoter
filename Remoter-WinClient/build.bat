@@ -25,7 +25,7 @@ dotnet --version > nul 2>&1
 if errorlevel 1 (
     echo       ERROR: .NET SDK not found, please install .NET 10 SDK
     echo       Download: https://dotnet.microsoft.com/download/dotnet/10.0
-    pause
+    set /p "_=Press Enter to exit..." & ver >nul
     exit /b 1
 )
 for /f "tokens=*" %%i in ('dotnet --version') do set DOTNET_VERSION=%%i
@@ -37,7 +37,7 @@ echo [3/5] Restoring NuGet packages...
 dotnet restore
 if errorlevel 1 (
     echo       ERROR: NuGet restore failed
-    pause
+    set /p "_=Press Enter to exit..." & ver >nul
     exit /b 1
 )
 echo       OK: NuGet packages restored
@@ -48,7 +48,7 @@ echo [4/5] Building project (Release)...
 dotnet build -c Release
 if errorlevel 1 (
     echo       ERROR: Build failed
-    pause
+    set /p "_=Press Enter to exit..." & ver >nul
     exit /b 1
 )
 echo       OK: Build successful
@@ -91,4 +91,4 @@ echo.
 echo Self-contained package: %~dp0publish\
 echo   (Can run without .NET Runtime installed)
 echo.
-pause
+set /p "_=Press Enter to exit..." & ver >nul

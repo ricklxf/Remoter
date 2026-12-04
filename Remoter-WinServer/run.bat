@@ -37,7 +37,7 @@ if not exist "%exePath%" (
     echo        Path: %exePath%
     echo.
     echo        Please run build.bat first
-    pause
+    set /p "_=Press Enter to exit..." & ver >nul
     exit /b 1
 )
 echo        Found: %exePath%
@@ -65,7 +65,7 @@ if %errorLevel% == 0 (
     echo        PID: !PID!
 ) else (
     echo        ERROR: Program failed to start
-    pause
+    set /p "_=Press Enter to exit..." & ver >nul
     exit /b 1
 )
 echo.
@@ -103,4 +103,4 @@ if %errorLevel% == 0 (
 echo.
 echo ===== Program stopped =====
 echo.
-pause
+set /p "_=Press Enter to exit..." & ver >nul

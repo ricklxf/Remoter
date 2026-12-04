@@ -13,7 +13,7 @@ echo [1/1] Pulling latest changes...
 git pull
 if errorlevel 1 (
     echo       ERROR: git pull failed
-    pause
+    set /p "_=Press Enter to exit..." & ver >nul
     exit /b 1
 )
 echo       OK: Pull complete
@@ -23,4 +23,4 @@ echo ===== Pull Complete =====
 echo.
 echo Hint: Run build.bat next to rebuild.
 echo.
-pause
+set /p "_=Press Enter to exit..." & ver >nul

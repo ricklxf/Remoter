@@ -1,2 +1,2 @@
 namespace RemoterWin;
-static class AppVersion { public const string Current = "3.0.116"; }
+static class AppVersion { public const string Current = "3.0.117"; }

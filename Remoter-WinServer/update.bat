@@ -13,7 +13,7 @@ echo [1/2] Pulling latest changes...
 git pull
 if errorlevel 1 (
     echo       ERROR: git pull failed
-    pause
+    set /p "_=Press Enter to exit..." & ver >nul
     exit /b 1
 )
 echo       OK: Pull complete

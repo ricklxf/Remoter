@@ -714,7 +714,6 @@ public sealed class DesktopForm : Form
     {
         _inputManager.MouseMove += (nx, ny, drag) => _conn.SendMouseMove(nx, ny, drag);
         _inputManager.MouseButton += (btn, down, nx, ny) => _conn.SendMouseButton(btn, down, nx, ny);
-        _inputManager.MouseDoubleClick += (btn, nx, ny) => _conn.SendMouseDoubleClick(btn, nx, ny);
         _inputManager.MouseScroll += (lx, ly, px, py, precise) => _conn.SendMouseScroll(lx, ly, px, py, precise);
         _inputManager.KeyEvent += (code, down, mods) => _conn.SendKey(code, down, mods);
         _inputManager.TextInput += text => _conn.SendTextInput(text);

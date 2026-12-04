@@ -552,10 +552,9 @@ final class Session {
             noteUserInputActivity()
             input?.mouseButton(button: btn, down: down, x: x, y: y)
 
-        case .mouseDoubleClick(let btn, let x, let y):
-            guard inputEnabled else { break }
-            noteUserInputActivity()
-            input?.mouseDoubleClick(button: btn, x: x, y: y)
+        case .mouseDoubleClick:
+            // 旧客户端在两次普通按下/抬起之外还会发这条；照做会重复点击，直接忽略。
+            break
 
         case .mouseScroll(let dx, let dy, let px, let py, let isPrecise):
             guard inputEnabled else { break }

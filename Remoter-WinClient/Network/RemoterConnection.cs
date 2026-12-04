@@ -1281,13 +1281,6 @@ public sealed class RemoterConnection : IDisposable
             EnqueueControlJson(json);
     }
 
-    public void SendMouseDoubleClick(string button, double x, double y)
-    {
-        var json = ClientMessages.MouseDoubleClick(button, x, y);
-        if (!TrySendUdpInput(json, redundant: true))
-            EnqueueControlJson(json);
-    }
-
     public void SendMouseScroll(
         int dx,
         int dy,

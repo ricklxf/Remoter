@@ -98,9 +98,6 @@ public sealed class RawInputManager : IDisposable
     /// <summary>(button: "left"|"right"|"middle", down, nx, ny)</summary>
     public event Action<string, bool, double, double>? MouseButton;
 
-    /// <summary>(button, nx, ny)</summary>
-    public event Action<string, double, double>? MouseDoubleClick;
-
     /// <summary>(dxNotch, dyNotch, dxPx, dyPx, isPrecise)</summary>
     public event Action<int, int, int, int, bool>? MouseScroll;
 
@@ -150,7 +147,6 @@ public sealed class RawInputManager : IDisposable
         _host.MouseMove += OnControlMouseMove;
         _host.MouseDown += OnControlMouseDown;
         _host.MouseUp += OnControlMouseUp;
-        _host.MouseDoubleClick += OnControlMouseDoubleClick;
 
         if (_host.IsHandleCreated)
         {
@@ -385,15 +381,6 @@ public sealed class RawInputManager : IDisposable
         string? btn = MapMouseButton(e.Button);
         if (btn != null)
             MouseButton?.Invoke(btn, false, nx, ny);
-    }
-
-    private void OnControlMouseDoubleClick(object? sender, MouseEventArgs e)
-    {
-        if (!_enabled || _pointerLocked) return;
-        var (nx, ny) = MapClientToNormalized(e.X, e.Y);
-        string? btn = MapMouseButton(e.Button);
-        if (btn != null)
-            MouseDoubleClick?.Invoke(btn, nx, ny);
     }
 
     private (double nx, double ny) MapClientToNormalized(int clientX, int clientY)
@@ -760,7 +747,6 @@ public sealed class RawInputManager : IDisposable
         _host.MouseMove -= OnControlMouseMove;
         _host.MouseDown -= OnControlMouseDown;
         _host.MouseUp -= OnControlMouseUp;
-        _host.MouseDoubleClick -= OnControlMouseDoubleClick;
     }
 
     // ── Win32 P/Invoke ───────────────────────────────────────────────────

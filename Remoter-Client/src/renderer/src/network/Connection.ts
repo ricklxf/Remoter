@@ -299,9 +299,6 @@ export class Connection {
     this.sendJson({ type: 'mouse_button', button, down, x, y })
   }
 
-  sendMouseDoubleClick(button: string, x: number, y: number): void {
-    this.sendJson({ type: 'mouse_double_click', button, x, y })
-  }
   sendMouseScroll(dx: number, dy: number, px = 0, py = 0, isPrecise?: boolean): void {
     this._lastScrollSentAt = performance.now()
     this.sendJson({ type: 'mouse_scroll', dx, dy, px, py, isPrecise })
@@ -569,7 +566,7 @@ export class Connection {
   // per message at send time so a mid-session ICE failure falls back to WS
   // transparently, same as the video path.
   private static readonly INPUT_TYPES = new Set([
-    'mouse_move', 'mouse_button', 'mouse_double_click', 'mouse_scroll', 'key', 'text_input',
+    'mouse_move', 'mouse_button', 'mouse_scroll', 'key', 'text_input',
   ])
 
   private trySendViaControlChannel(obj: object): boolean {

@@ -191,9 +191,6 @@ public static class ClientMessages
     public static byte[] MouseButton(string button, bool down, double x, double y) =>
         Serialize(new { type = "mouse_button", button, down, x, y });
 
-    public static byte[] MouseDoubleClick(string button, double x, double y) =>
-        Serialize(new { type = "mouse_double_click", button, x, y });
-
     public static byte[] MouseScroll(
         int dx,
         int dy,

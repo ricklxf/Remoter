@@ -387,9 +387,9 @@ sealed class Session
                 AppLog.Write($"[Input] MouseButton {m.Button} down={m.Down}");
                 _input?.MouseButton(m.Button, m.Down, m.X, m.Y); break;
 
-            case ClientMsg.MouseDoubleClick m when _inputEnabled:
-                AppLog.Write($"[Input] MouseDblClick {m.Button}");
-                _input?.MouseDoubleClick(m.Button, m.X, m.Y); break;
+            case ClientMsg.MouseDoubleClick:
+                // 旧客户端在两次普通按下/抬起之外还会发这条；照做会重复点击，直接忽略。
+                break;
 
             case ClientMsg.MouseScroll m when _inputEnabled:
                 if (m.Px is int px && m.Py is int py) _input?.MouseScrollPixels(px, py);

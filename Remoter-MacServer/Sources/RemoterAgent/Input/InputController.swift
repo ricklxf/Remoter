@@ -37,6 +37,9 @@ final class InputController {
     private var scrollEndWorkItem: DispatchWorkItem?
     private let scrollLock = NSLock()
     private var lastMousePoint: CGPoint = .zero
+    // 连击计数由被控端按时间和位置自行推算（客户端只发普通的按下/抬起）。
+    private var clickCount: Int64 = 1
+    private var lastClickDown: (button: String, point: CGPoint, at: TimeInterval)?
     private lazy var smoothScroller = SmoothScrollEngine(controller: self)
 
     init(screenWidth: Int, screenHeight: Int, originX: Double = 0, originY: Double = 0) {
@@ -117,7 +120,9 @@ final class InputController {
                               mouseCursorPosition: pt, mouseButton: btn) else { return }
         // Without an explicit click count, some apps' tracking areas/gesture
         // recognizers ignore the synthetic down/up as not a "real" click.
-        e.setIntegerValueField(.mouseEventClickState, value: 1)
+        if down { registerClickDown(button: button, point: pt) }
+        e.setIntegerValueField(.mouseEventClickState, value: clickCount)
+        if down { logClick(button: button, x: x, y: y, point: pt) }
         // Left clicks go to .cghidEventTap so Keybot's Ctrl+click → Cmd+click
         // rule (at .cgSessionEventTap) sees remote clicks too.
         let tap: CGEventTapLocation = (type == .leftMouseDown || type == .leftMouseUp)
@@ -126,23 +131,45 @@ final class InputController {
         timedPost(e, tap: tap)
     }
 
-    func mouseDoubleClick(button: String, x: Double, y: Double) {
-        let pt  = cgPoint(x: x, y: y)
-        scrollLock.lock()
-        lastMousePoint = pt
-        scrollLock.unlock()
-        let src = CGEventSource(stateID: .hidSystemState)
-        let type: CGEventType = button == "right" ? .rightMouseDown : .leftMouseDown
-        let btn: CGMouseButton = button == "right" ? .right : .left
-        guard let e = CGEvent(mouseEventSource: src, mouseType: type,
-                              mouseCursorPosition: pt, mouseButton: btn) else { return }
-        e.setIntegerValueField(.mouseEventClickState, value: 2)
-        timedPost(e, tap: .cgSessionEventTap)
-        guard let eu = CGEvent(mouseEventSource: src,
-                               mouseType: button == "right" ? .rightMouseUp : .leftMouseUp,
-                               mouseCursorPosition: pt, mouseButton: btn) else { return }
-        eu.setIntegerValueField(.mouseEventClickState, value: 2)
-        timedPost(eu, tap: .cgSessionEventTap)
+    private func registerClickDown(button: String, point: CGPoint) {
+        let now = ProcessInfo.processInfo.systemUptime
+        if let last = lastClickDown, last.button == button,
+           now - last.at <= NSEvent.doubleClickInterval,
+           abs(point.x - last.point.x) <= 5, abs(point.y - last.point.y) <= 5 {
+            clickCount += 1
+        } else {
+            clickCount = 1
+        }
+        lastClickDown = (button, point, now)
+    }
+
+    /// 排查“点一下窗口就被别的窗口盖住”：记录注入前光标下最上层的几个窗口、
+    /// 当时按住的修饰键，以及 0.5 秒后的前台应用。只记应用名和窗口尺寸，不记标题。
+    private func logClick(button: String, x: Double, y: Double, point: CGPoint) {
+        let windows = (CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]]) ?? []
+        var under: [String] = []
+        for info in windows {
+            guard let dict = info[kCGWindowBounds as String] as? NSDictionary,
+                  let rect = CGRect(dictionaryRepresentation: dict), rect.contains(point),
+                  (info[kCGWindowAlpha as String] as? Double ?? 1) > 0 else { continue }
+            let owner = info[kCGWindowOwnerName as String] as? String ?? "?"
+            let layer = info[kCGWindowLayer as String] as? Int ?? 0
+            under.append("\(owner)[L\(layer) \(Int(rect.minX)),\(Int(rect.minY)) \(Int(rect.width))x\(Int(rect.height))]")
+            // layer 0 是普通应用窗口：记到它为止
+            if layer <= 0 || under.count >= 4 { break }
+        }
+        let flags = CGEventSource.flagsState(.hidSystemState)
+        let mods = [(CGEventFlags.maskCommand, "cmd"), (.maskControl, "ctrl"),
+                    (.maskAlternate, "opt"), (.maskShift, "shift")]
+            .filter { flags.contains($0.0) }.map { $0.1 }.joined(separator: "+")
+        let detail = String(format: "%@ n=(%.4f,%.4f) pt=(%.0f,%.0f) count=%lld mods=%@ under=%@",
+                            button, x, y, point.x, point.y, clickCount,
+                            mods.isEmpty ? "-" : mods, under.joined(separator: " > "))
+        ConnectionLogger.shared.logStep(sessionId: "input", step: "click", detail: detail)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            ConnectionLogger.shared.logStep(sessionId: "input", step: "click_front",
+                detail: NSWorkspace.shared.frontmostApplication?.localizedName ?? "?")
+        }
     }
 
     func injectScrollStep(stepX: Int32, stepY: Int32) {

@@ -152,10 +152,6 @@ public enum ClientMessages {
         serialize(["type": "mouse_button", "button": button, "down": down, "x": x, "y": y])
     }
 
-    public static func mouseDoubleClick(button: String, x: Double, y: Double) -> Data {
-        serialize(["type": "mouse_double_click", "button": button, "x": x, "y": y])
-    }
-
     public static func mouseScroll(
         dx: Int,
         dy: Int,

@@ -114,7 +114,6 @@ export class InputHandler {
     add(this.el, 'mousemove',   this.onMouseMove)
     add(this.el, 'mousedown',   this.onMouseDown)
     add(this.el, 'mouseup',     this.onMouseUp)
-    add(this.el, 'dblclick',    this.onDblClick)
     add(this.el, 'wheel',       this.onWheel)
     add(this.el, 'contextmenu', this.onContextMenu)
     add(document, 'keydown',    this.onKeyDown)
@@ -218,14 +217,6 @@ export class InputHandler {
     me.preventDefault()
     const { nx, ny } = this.getCoords(me)
     this.conn.sendMouseButton(buttonName(me.button), false, nx, ny)
-  }
-
-  private onDblClick = (e: Event): void => {
-    if (!this.enabled) return
-    const me = e as MouseEvent
-    me.preventDefault()
-    const { nx, ny } = this.getCoords(me)
-    this.conn.sendMouseDoubleClick(buttonName(me.button), nx, ny)
   }
 
   private onWheel = (e: Event): void => {

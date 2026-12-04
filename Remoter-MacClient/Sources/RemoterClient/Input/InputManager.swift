@@ -128,10 +128,6 @@ public final class InputManager {
 
         pressedMouseButtons.insert(button)
         connection.sendMouseButton(button: button, down: true, x: nx, y: ny)
-
-        if event.clickCount == 2 {
-            connection.sendMouseDoubleClick(button: button, x: nx, y: ny)
-        }
     }
 
     public func handleMouseUp(_ event: NSEvent, button: String) {

@@ -1450,13 +1450,6 @@ public final class RemoterConnection: @unchecked Sendable {
         }
     }
 
-    public func sendMouseDoubleClick(button: String, x: Double, y: Double) {
-        let json = ClientMessages.mouseDoubleClick(button: button, x: x, y: y)
-        if !trySendUdpInput(json, redundant: true) {
-            enqueueControlJson(json)
-        }
-    }
-
     public func sendMouseScroll(
         dx: Int,
         dy: Int,
